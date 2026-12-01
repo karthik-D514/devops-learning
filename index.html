@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job-Ready DevOps &amp; SRE Transformation Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0b0f17;
+      --card: #121826;
+      --border: #243044;
+      --card-border: #1d2738;
+      --foreground: #e5ecf6;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --accent: #1e293b;
+      --link: #60a5fa;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    [data-theme="light"] {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --accent: #f1f5f9;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    .roadmap-grid {
+      background-image: radial-gradient(var(--border) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    .spine-line {
+      background: linear-gradient(180deg, var(--primary) 0%, var(--border) 50%, var(--border) 100%);
+    }
+    .hover-lift {
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .hover-lift:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="min-h-full flex flex-col">
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)] px-4 sm:px-6 py-4">
+      <div class="max-w-7xl mx-auto space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-[var(--foreground)]">
+                DevOps &amp; SRE Transformation Hub
+              </h1>
+              <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/30">
+                roadmap.sh + Striver Practice Bank
+              </span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">
+              Click any problem to attempt it yourself first, then reveal <strong>Hint 1 → Hint 2 → Full Solution</strong> step-by-step.
+            </p>
+          </div>
+
+          <!-- KPI Progress Summary -->
+          <div class="flex items-center gap-4 flex-wrap bg-[var(--background)] border border-[var(--border)] rounded-xl px-4 py-2.5 shrink-0">
+            <div class="min-w-[160px]">
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="text-[var(--muted-foreground)] font-medium">Transformation Progress</span>
+                <span id="globalPct" class="font-mono font-bold text-[var(--foreground)]">0%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-[var(--border)] overflow-hidden">
+                <div id="globalBar" class="h-full rounded-full bg-[var(--success)] transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-4 text-xs font-mono border-l border-[var(--border)] pl-4">
+              <div>
+                <div id="statSolved" class="text-sm font-bold text-[var(--success)]">0</div>
+                <div class="text-[var(--muted-foreground)]">Solved</div>
+              </div>
+              <div>
+                <div id="statReview" class="text-sm font-bold text-[var(--warning)]">0</div>
+                <div class="text-[var(--muted-foreground)]">To Revise</div>
+              </div>
+              <div>
+                <div id="statTotal" class="text-sm font-bold text-[var(--foreground)]">0</div>
+                <div class="text-[var(--muted-foreground)]">Problems</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-[var(--card-border)]">
+          <div class="flex items-center gap-1.5 flex-wrap" id="viewTabs">
+            <button data-view="sheet" class="view-tab text-xs font-semibold px-3 py-1.5 rounded-md border transition-colors">
+              Striver Problem Bank
+            </button>
+            <button data-view="roadmap" class="view-tab text-xs font-semibold px-3 py-1.5 rounded-md border transition-colors">
+              Visual Roadmap (roadmap.sh)
+            </button>
+            <button data-view="rubric" class="view-tab text-xs font-semibold px-3 py-1.5 rounded-md border transition-colors">
+              Job-Ready Level Matrix
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="randomBtn" class="text-xs font-medium px-2.5 py-1.5 rounded-md border border-[var(--primary)]/50 bg-[var(--primary)]/10 text-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition-colors cursor-pointer">
+              Pick Random Problem
+            </button>
+            <button id="themeToggleBtn" class="text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--accent)] transition-colors cursor-pointer">
+              Light Mode
+            </button>
+            <button id="resetLocalBtn" class="text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--accent)] transition-colors cursor-pointer">
+              Reset to Synced State
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1">
+      <!-- VIEW 1: STRIVER SHEET -->
+      <section id="view-sheet" class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="filterStep" class="text-xs bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded-md px-2.5 py-1.5 outline-none focus:border-[var(--primary)]">
+              <option value="all">All Steps (1 - 8)</option>
+            </select>
+            <select id="filterLevel" class="text-xs bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded-md px-2.5 py-1.5 outline-none focus:border-[var(--primary)]">
+              <option value="all">All Levels</option>
+              <option value="L1">Level 1: Foundation</option>
+              <option value="L2">Level 2: Intermediate</option>
+              <option value="L3">Level 3: Production Hard</option>
+            </select>
+            <select id="filterStatus" class="text-xs bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded-md px-2.5 py-1.5 outline-none focus:border-[var(--primary)]">
+              <option value="all">All Statuses</option>
+              <option value="done">Solved / Mastered</option>
+              <option value="progress">Quiz Pending</option>
+              <option value="todo">Unsolved</option>
+            </select>
+            <button id="filterStarBtn" class="text-xs font-medium px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] transition-colors">
+              ★ Revision Only
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input id="sheetSearch" type="search" placeholder="Search scenario, command, or topic..." class="text-xs bg-[var(--background)] text-[var(--foreground)] placeholder-[var(--placeholder)] border border-[var(--border)] rounded-md px-3 py-1.5 w-full md:w-64 outline-none focus:border-[var(--primary)]" />
+            <button id="toggleAllStepsBtn" class="text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] shrink-0 cursor-pointer">
+              Expand All
+            </button>
+          </div>
+        </div>
+
+        <div id="stepsContainer" class="space-y-3"></div>
+      </section>
+
+      <!-- VIEW 2: ROADMAP.SH VISUAL TREE -->
+      <section id="view-roadmap" class="hidden roadmap-grid px-4 sm:px-6 py-8">
+        <div class="max-w-5xl mx-auto">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs text-[var(--muted-foreground)]">
+              Click any roadmap problem node to open its <strong>2-level hints, solution, and target level</strong>.
+            </div>
+            <div class="flex items-center gap-4 flex-wrap text-xs">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[var(--success)]"></span>Mastered</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[var(--warning)]"></span>Quiz Pending</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border-2 border-[var(--muted-foreground)]"></span>To Solve</span>
+            </div>
+          </div>
+          <div id="roadmapCanvas" class="relative"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: JOB-READY TRANSFORMATION RUBRIC -->
+      <section id="view-rubric" class="hidden max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5">
+          <h2 class="text-base font-bold text-[var(--foreground)]">From Task Executor to Job-Ready Mid-Level DevOps / SRE</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-1 leading-relaxed">
+            Hiring managers test whether you can diagnose ambiguous failures, automate repeat work safely, and design resilient systems. This matrix defines the exact capability bar across all 6 core pillars.
+          </p>
+        </div>
+        <div id="rubricGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Problem Inspector Drawer with 2-Level Hints + Collapsible Solution -->
+  <div id="drawerBackdrop" class="fixed inset-0 bg-black/45 z-40 hidden"></div>
+  <aside id="problemDrawer" class="fixed top-0 right-0 h-full w-full max-w-xl bg-[var(--card)] border-l border-[var(--border)] z-50 transform translate-x-full transition-transform duration-200 flex flex-col shadow-2xl">
+    <div class="p-5 border-b border-[var(--border)] flex items-start justify-between gap-3">
+      <div class="space-y-1.5">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="dStep" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]"></span>
+          <span id="dLevel" class="text-xs font-semibold px-2 py-0.5 rounded"></span>
+          <span id="dWeight" class="text-xs font-medium px-2 py-0.5 rounded bg-[var(--error)]/15 text-[var(--error)] hidden">Critical</span>
+        </div>
+        <h2 id="dTitle" class="text-base font-bold text-[var(--foreground)]"></h2>
+      </div>
+      <button id="closeDrawerBtn" class="text-xs px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--accent)] cursor-pointer">
+        Close
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-5 space-y-4">
+      <!-- Problem Statement -->
+      <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3.5">
+        <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)] mb-1">
+          Problem Statement (Attempt First)
+        </div>
+        <p id="dProblem" class="text-sm text-[var(--foreground)] leading-relaxed"></p>
+      </div>
+
+      <!-- Target Depth -->
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)] mb-1">
+          Job-Ready Expectation
+        </div>
+        <p id="dDepth" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+      </div>
+
+      <!-- Two-Level Progressive Hints + Collapsible Solution -->
+      <div class="space-y-2.5 pt-1">
+        <!-- HINT 1 -->
+        <div class="border border-[var(--border)] rounded-lg overflow-hidden bg-[var(--background)]">
+          <button type="button" id="toggleHint1" class="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold text-[var(--foreground)] hover:bg-[var(--accent)]/50 transition-colors cursor-pointer">
+            <span>Hint 1 — Conceptual Nudge (Where to Look)</span>
+            <span id="hint1Arrow" class="font-mono text-[var(--primary)]">Reveal</span>
+          </button>
+          <div id="hint1Body" class="hidden px-3.5 pb-3 pt-1 border-t border-[var(--card-border)] text-xs text-[var(--foreground)] leading-relaxed"></div>
+        </div>
+
+        <!-- HINT 2 -->
+        <div class="border border-[var(--border)] rounded-lg overflow-hidden bg-[var(--background)]">
+          <button type="button" id="toggleHint2" class="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold text-[var(--foreground)] hover:bg-[var(--accent)]/50 transition-colors cursor-pointer">
+            <span>Hint 2 — Tactical Direction (Tools &amp; Mechanism)</span>
+            <span id="hint2Arrow" class="font-mono text-[var(--warning)]">Reveal</span>
+          </button>
+          <div id="hint2Body" class="hidden px-3.5 pb-3 pt-1 border-t border-[var(--card-border)] text-xs text-[var(--foreground)] leading-relaxed"></div>
+        </div>
+
+        <!-- FULL SOLUTION -->
+        <div class="border border-[var(--success)]/50 rounded-lg overflow-hidden bg-[var(--background)]">
+          <button type="button" id="toggleSol" class="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold text-[var(--success)] hover:bg-[var(--success)]/10 transition-colors cursor-pointer">
+            <span>Full Solution &amp; Verification Commands</span>
+            <span id="solArrow" class="font-mono">Reveal</span>
+          </button>
+          <div id="solBody" class="hidden px-3.5 pb-3.5 pt-2 border-t border-[var(--card-border)] space-y-2.5">
+            <p id="solExplain" class="text-xs text-[var(--foreground)] leading-relaxed"></p>
+            <ul id="solSteps" class="space-y-1.5"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Score -->
+      <div id="dScoreWrap" class="hidden bg-[var(--success)]/10 border border-[var(--success)]/30 rounded-lg px-3.5 py-2.5 flex items-center justify-between text-xs">
+        <span class="font-medium text-[var(--foreground)]">Recorded Quiz Score</span>
+        <span id="dScore" class="font-mono font-bold text-[var(--success)]"></span>
+      </div>
+
+      <!-- Files -->
+      <div id="dFilesWrap" class="hidden">
+        <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)] mb-1.5">
+          Study Notes &amp; Q&amp;A Files
+        </div>
+        <div id="dFiles" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Local Status Controls -->
+      <div class="pt-3 border-t border-[var(--card-border)] space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Update Local Progress</span>
+          <button id="dStarToggle" class="text-xs font-medium px-2.5 py-1 rounded-md border border-[var(--border)]"></button>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button data-set-status="done" class="d-status-btn text-xs font-medium py-1.5 rounded-md border border-[var(--border)]">Solved</button>
+          <button data-set-status="progress" class="d-status-btn text-xs font-medium py-1.5 rounded-md border border-[var(--border)]">Quiz Pending</button>
+          <button data-set-status="todo" class="d-status-btn text-xs font-medium py-1.5 rounded-md border border-[var(--border)]">Unsolved</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    const STEPS = [
+      {
+        id: 'step1',
+        phaseId: 'p1',
+        phaseName: 'Tier 1: Linux Core & Internals',
+        title: 'Step 1: Filesystem, Inodes, Permissions, Users, Processes & systemd',
+        targetLevel: 'Diagnose storage, permissions, zombie/D-state processes, and systemd failures from first principles.',
+        problems: [
+          {
+            id: 'p1-fhs-placement',
+            topic: 'FHS: Manual Binary vs Package vs Logs',
+            problem: 'An engineer extracted a 3rd-party monitoring agent .tar.gz into /usr/bin and wrote its rotating logs directly into /usr/log, filling the root partition. Fix the placement per FHS.',
+            level: 'L1', weight: 'Medium', status: 'done', starred: false, score: '100% (Sep 29)',
+            depth: 'Separate package-managed binaries (/usr), manual self-contained bundles (/opt), local compiled source (/usr/local), and growing runtime logs (/var/log).',
+            hint1: 'Think about which FHS directory is reserved for self-contained third-party software outside dnf/apt, and which holds variable runtime data.',
+            hint2: 'Move the extracted bundle to /opt/<agent> and redirect log output to /var/log/<agent>/; check dedicated mount points with df -h.',
+            solSummary: 'Package managers own /usr. Manually installed self-contained packages belong in /opt, and all growing logs belong inside /var/log/.',
+            solSteps: ['mv /usr/bin/agent_dir /opt/agent', 'mkdir -p /var/log/agent && chown agent:agent /var/log/agent', 'Verify mount isolation: df -h / /var /tmp'],
+            files: ['Notes/Linux/FileSystem.txt', 'Notes/Linux/Day1_Revision_Sep29.txt']
+          },
+          {
+            id: 'p1-tmp-vartmp',
+            topic: 'FHS: /tmp Full vs Root Free + /var/tmp Persistence',
+            problem: 'App writes to /tmp fail with "No space left on device", yet df -h / shows 50GB free. Also, a 4GB installer cache placed in /tmp vanished after a reboot. Explain and solve both.',
+            level: 'L1', weight: 'Medium', status: 'done', starred: false, score: '100% (Sep 29)',
+            depth: 'Understand dedicated tmpfs mounts vs root partition and systemd-tmpfiles retention policies (/tmp vs /var/tmp).',
+            hint1: 'Check if /tmp shares the / partition or sits on its own mount/tmpfs in RAM.',
+            hint2: 'Run df -h /tmp and findmnt /tmp; recall which temp directory is designed to survive reboots (30-day retention).',
+            solSummary: '/tmp is often mounted separately as RAM-backed tmpfs (cleared on reboot and bounded in size). Files needing reboot persistence belong in /var/tmp.',
+            solSteps: ['df -h /tmp && findmnt /tmp', 'find /tmp -type f -size +50M -delete', 'Store reboot-persistent temporary artifacts in /var/tmp instead of /tmp'],
+            files: ['Notes/Linux/FileSystem.txt']
+          },
+          {
+            id: 'p1-inode-exhaustion',
+            topic: 'Inodes: Disk Space Free, Yet "No Space Left"',
+            problem: 'An application crashes with "No space left on device", yet df -h reports 45GB free on /var. Identify what is actually exhausted and resolve it.',
+            level: 'L2', weight: 'Critical', status: 'done', starred: true, score: '86% (Jul 24)',
+            depth: 'Recognize inode table exhaustion caused by millions of tiny files (sessions, mail spools, cache) and locate offending directories safely.',
+            hint1: 'Filesystems have two finite pools: data blocks AND file metadata slots.',
+            hint2: 'Check inode usage with df -i, then count files per directory to locate millions of tiny 0-byte or 1KB files.',
+            solSummary: 'Every file consumes one inode. Millions of tiny files exhaust all inodes even when gigabytes of data blocks remain unused.',
+            solSteps: ['df -i  # Confirm IUse% = 100%', 'find /var -xdev -printf "%h\\n" | sort | uniq -c | sort -n | tail -10', 'find /var/spool/clientmqueue -type f -delete'],
+            files: ['Notes/Linux/linksAndInodes.txt', 'Resources/questions/real_time_interview_questions.md']
+          },
+          {
+            id: 'p1-deleted-open',
+            topic: 'Inodes: Deleted 30GB Log Still Consuming Disk',
+            problem: 'A junior admin ran rm -f /var/log/app.log (30GB). ls confirms the file is gone, but df -h still shows 100% used. Reclaim the 30GB immediately without restarting the app.',
+            level: 'L2', weight: 'Critical', status: 'done', starred: true,
+            depth: 'Understand link count vs open file descriptor reference counting in the kernel, and safely truncate via /proc/<PID>/fd/.',
+            hint1: 'rm only unlinks the directory name; the kernel keeps disk blocks allocated while something still holds the file open.',
+            hint2: 'Find deleted open files with lsof +L1, then truncate the file descriptor inside /proc/<PID>/fd/<FD> using shell redirection.',
+            solSummary: 'Disk blocks are freed only when directory link count = 0 AND open file descriptors = 0. Truncating /proc/<PID>/fd/<FD> frees blocks immediately without downtime.',
+            solSteps: ['lsof +L1  # Note PID and FD number (e.g. 1234, fd 4w)', '> /proc/1234/fd/4  # Truncates file to 0 bytes safely', 'df -h  # Verify space immediately reclaimed'],
+            files: ['Notes/Linux/linksAndInodes.txt', 'Resources/answers/real_time_interview_answers.md']
+          },
+          {
+            id: 'p1-dir-x-bit',
+            topic: 'Permissions: Read-Only Dir vs Missing Execute Bit',
+            problem: 'A user owns app.conf (644) inside /opt/cfg, yet fails to save edits. Another folder has permissions r-- (400): ls lists filenames, but ls -l shows "???" and cat fails. Explain both.',
+            level: 'L1', weight: 'High', status: 'done', starred: false, score: '100% (Sep 29)',
+            depth: 'Master directory r (list names), w (create/rename/delete entries), and x (traverse & read inode metadata) semantics plus umask math.',
+            hint1: 'Saving edits in vim/nano often creates a temp file and renames it in the parent directory; reading file inodes inside a folder requires traversal permission.',
+            hint2: 'Check parent directory w+x permissions for saving; add x bit (chmod +x) on directory so inode stat calls succeed.',
+            solSummary: 'Modifying/deleting files depends on parent directory w+x permissions. Directory r alone only reads directory entry names; x is required to stat inodes or cd.',
+            solSteps: ['ls -ld /opt/cfg  # Needs rwx for owner to create/rename temp save files', 'chmod u+x /dir  # Restores inode traversal (removes ??? in ls -l)', 'Umask 027 check: File 666->640, Dir 777->750'],
+            files: ['Notes/Linux/Day1_Revision_Sep29.txt']
+          },
+          {
+            id: 'p1-special-bits',
+            topic: 'SUID, SGID, Sticky Bit & Uppercase S/T Trap',
+            problem: 'Users delete other users\' files in /shared, new files in /data/devs get the wrong group, and a custom binary shows -rwSr-xr-x. Diagnose and fix all three.',
+            level: 'L2', weight: 'High', status: 'done', starred: false, score: '100% (Oct 24)',
+            depth: 'Apply Sticky (1000), SGID (2000), SUID (4000), explain /usr/bin/passwd vs /etc/passwd, and spot missing x bits via uppercase S/T.',
+            hint1: 'Special bits live in the 4th leading octal digit (4=SUID, 2=SGID, 1=Sticky). Uppercase S means the underlying execute bit is missing.',
+            hint2: 'Use chmod 1777 on /shared, chmod 2775 on /data/devs, and chmod u+x on the binary showing uppercase S.',
+            solSummary: 'Sticky (+t) stops non-owners from deleting in shared dirs; SGID on dirs enforces group inheritance; lowercase s requires underlying x permission.',
+            solSteps: ['chmod 1777 /shared  # Sticky bit', 'chown :devs /data/devs && chmod 2775 /data/devs  # SGID inheritance', 'chmod u+x /path/to/binary  # Turns -rwSr-xr-x into -rwsr-xr-x'],
+            files: ['Notes/Linux/specialPermissions.txt']
+          },
+          {
+            id: 'p1-users-groups',
+            topic: 'Users: Lost Groups After usermod & Missing /etc/skel',
+            problem: 'After running "usermod -G devops alex", alex lost sudo (wheel) and docker access. Meanwhile, a new user logs in and sees "-bash-4.2$" prompt. Fix both.',
+            level: 'L2', weight: 'High', status: 'done', starred: false, score: '90% (Jul 25)',
+            depth: 'Use usermod -aG safely, understand /etc/skel dotfile provisioning (.bash_profile, .bashrc), and audit UID 0 accounts in /etc/passwd.',
+            hint1: 'Without -a (append), usermod -G overwrites all secondary groups. A raw -bash$ prompt means the user home directory lacks bash startup dotfiles.',
+            hint2: 'Re-add groups with usermod -aG wheel,docker,devops alex; copy /etc/skel/.bash* into the user home and fix ownership.',
+            solSummary: 'Always pair -a with -G in usermod. Home directories created manually without -m miss /etc/skel dotfiles, causing a broken shell prompt.',
+            solSteps: ['usermod -aG wheel,docker,devops alex', 'cp /etc/skel/.bash* /home/newuser/ && chown -R newuser:newuser /home/newuser', 'Audit UID 0: awk -F: \'$3 == 0 {print $1}\' /etc/passwd'],
+            files: ['Notes/Linux/userManagement.txt']
+          },
+          {
+            id: 'p1-su-sudoers',
+            topic: 'Privilege Escalation: su Pollution & /etc/sudoers.d/',
+            problem: 'Root ran "su" (no dash) + pip install, breaking azureuser\'s $HOME with Permission Denied. Also /etc/sudoers.d/deploy.conf is completely ignored by sudo. Fix both.',
+            level: 'L2', weight: 'High', status: 'done', starred: false, score: '100% (Oct 25)',
+            depth: 'Know su vs su - vs sudo -i, visudo file locking & syntax check, and the 4 strict rules of /etc/sudoers.d/ (no dots, 0440 perms, visudo -f, order).',
+            hint1: 'su without a hyphen keeps the previous user\'s $HOME; drop-in files under /etc/sudoers.d/ are silently skipped if their filename contains a specific character.',
+            hint2: 'Fix polluted dotfiles with chown -R; remove the .conf extension, set 0440 permissions, and edit exclusively via visudo -f.',
+            solSummary: 'Always use su - or sudo -i for a clean root login environment. Drop-ins in /etc/sudoers.d/ must have NO dots (.) or ~ and strictly 0440 root:root permissions.',
+            solSteps: ['chown -R azureuser:azureuser /home/azureuser', 'mv /etc/sudoers.d/deploy.conf /etc/sudoers.d/deploy', 'chmod 0440 /etc/sudoers.d/deploy && visudo -c'],
+            files: ['Notes/Linux/suSudoSudoers.txt']
+          },
+          {
+            id: 'p1-load-dstate',
+            topic: 'Processes: High Load (42) with 4% CPU (D-State Trap)',
+            problem: 'Monitoring alerts Load Average = 42, yet top shows CPU idle at 96%. Running pkill -9 on the hung processes fails to kill them. Find root cause and recover.',
+            level: 'L3', weight: 'Critical', status: 'done', starred: true, score: '100% (Oct 17)',
+            depth: 'Understand Linux Load = R + D, why SIGKILL cannot interrupt Uninterruptible Sleep (D), and trace hung I/O via wchan, stack, and dmesg.',
+            hint1: 'Linux Load Average counts runnable processes PLUS processes waiting on uninterruptible hardware/storage I/O.',
+            hint2: 'Filter D-state PIDs with ps, inspect /proc/<PID>/wchan and dmesg -T for NFS or disk I/O errors; force-lazy unmount hung NFS if applicable.',
+            solSummary: 'State D processes are waiting inside kernel drivers for disk/NFS I/O. The kernel queues signals until I/O returns. Fix the underlying storage/NFS mount.',
+            solSteps: ['ps -eo pid,stat,wchan:25,cmd | grep " D "', 'cat /proc/<PID>/wchan && dmesg -T | tail -40', 'umount -f -l /mnt/stuck_nfs  # For hung NFS mounts'],
+            files: ['Notes/Linux/ProcessManagement.txt']
+          },
+          {
+            id: 'p1-zombie-oom',
+            topic: 'Processes: Zombie Flood, OOM Killer & Nice Priority',
+            problem: '500 <defunct> zombies ignore kill -9, a Java app vanished overnight with no exit log, and a backup script needs lowest CPU priority without dying on SSH exit.',
+            level: 'L2', weight: 'Critical', status: 'done', starred: false, score: '100% (Oct 17)',
+            depth: 'Reap zombies safely via parent/SIGCHLD, detect OOM kills in dmesg, control priority via nice/renice (-20..+19), and detach jobs with disown/nohup.',
+            hint1: 'Zombies are already dead child entries waiting on their parent. Silent app deaths under RAM exhaustion are recorded in the Kernel Ring Buffer.',
+            hint2: 'Check PPID for zombies and dmesg for "Killed process"; use nice -n 19 + nohup/disown for background jobs.',
+            solSummary: 'Clear zombies by signaling/restarting PPID; confirm OOM kills via dmesg -T | grep -i oom; run heavy backups with nice -n 19 and protect foreground jobs via Ctrl+Z -> bg -> disown -h.',
+            solSteps: ['ps -o pid,ppid,stat,cmd | grep defunct && kill -CHLD <PPID>', 'dmesg -T | grep -iE "oom|killed process"', 'nohup nice -n 19 ./backup.sh &  # Or Ctrl+Z -> bg %1 -> disown -h %1'],
+            files: ['Notes/Linux/ProcessManagement.txt']
+          },
+          {
+            id: 'p1-systemd-crash',
+            topic: 'systemd: 203/EXEC, start-limit-hit & Safe Overrides',
+            problem: 'A service crashes with status=203/EXEC, locks into start-limit-hit, and needs a custom Environment= override without editing /usr/lib/systemd/system/.',
+            level: 'L2', weight: 'Critical', status: 'done', starred: false, score: '92% (Oct 24)',
+            depth: 'Write [Unit]/[Service]/[Install] units, fix 203/EXEC & reset-failed locks, use systemctl edit drop-ins, and explain mask -> /dev/null.',
+            hint1: '203/EXEC means ExecStart binary is missing or not executable. Vendor files in /usr/lib/systemd/system/ get overwritten on dnf updates.',
+            hint2: 'Fix ExecStart path/+x, run daemon-reload + reset-failed + start, and use "systemctl edit <svc>" to create an override.conf in /etc/systemd/system/.',
+            solSummary: 'Never edit /usr/lib/systemd/system/. Always run daemon-reload after unit edits, and run reset-failed before restarting start-limit-hit services.',
+            solSteps: ['journalctl -u app -xe  # Inspect exact 203/EXEC path error', 'systemctl edit app  # Creates /etc/systemd/system/app.service.d/override.conf', 'systemctl daemon-reload && systemctl reset-failed app && systemctl start app'],
+            files: ['Notes/Linux/systemd.txt']
+          },
+          {
+            id: 'p1-find-drills',
+            topic: 'find: Bitmask SUID, Time Signs & Orphan Cleanup',
+            problem: 'Find files >500MB in /var, compress logs older than 30 days, audit SUID binaries (fixing why -perm 4000 returned empty), and find files with no valid owner.',
+            level: 'L1', weight: 'High', status: 'done', starred: false, score: '100% (Oct 25)',
+            depth: 'Master -perm -4000 bitmask prefix, -mtime +30 vs -mmin -60, -nouser/-nogroup, quoting globs, and -exec {} \\;.',
+            hint1: '-perm 4000 searches for exact 4000 (---S------); you need a prefix to match "at least SUID". +30 means older than 30 days; -60 means within 60 mins.',
+            hint2: 'Use -perm -4000 (with minus), -mtime +30, -size +500M, and -nouser with quoted "*.log".',
+            solSummary: 'The minus sign in -perm -4000 checks bitmask inclusion. Always quote wildcards so the shell does not pre-expand them.',
+            solSteps: ['find / -type f -perm -4000 2>/dev/null', 'find /var/log -type f -name "*.log" -mtime +30 -exec gzip {} \\;', 'find /home -nouser -exec ls -lh {} \\;'],
+            files: ['Notes/Linux/findCommand.txt']
+          }
+        ]
+      },
+      {
+        id: 'step2',
+        phaseId: 'p1',
+        phaseName: 'Tier 1: Linux Core & Internals',
+        title: 'Step 2: Boot Recovery, Cron/Timers, Logging, grep/sed/awk & RPM',
+        targetLevel: 'Recover unbootable systems, automate schedules cleanly, and dissect 500MB logs in seconds.',
+        problems: [
+          {
+            id: 'p2-boot-stages',
+            topic: 'Boot Architecture & 5-Stage Verification',
+            problem: 'Verify whether your VM booted UEFI or BIOS, inspect exact GRUB kernel args, verify LVM drivers inside initramfs, and identify which service slows boot.',
+            level: 'L2', weight: 'Critical', status: 'done', starred: false, score: 'Completed (Oct 31)',
+            depth: 'Connect hardware POST/UEFI -> GRUB2 -> vmlinuz -> initramfs (switch_root) -> systemd PID 1 and run live diagnostics for each stage.',
+            hint1: 'UEFI exposes /sys/firmware/efi; booted kernel parameters live in /proc/cmdline; systemd includes a boot profiler.',
+            hint2: 'Use lsinitrd to inspect initramfs contents and systemd-analyze blame / critical-chain for boot delays.',
+            solSummary: 'Verify UEFI via /sys/firmware/efi, GRUB args via /proc/cmdline, initramfs modules via lsinitrd, and service startup latency via systemd-analyze.',
+            solSteps: ['[ -d /sys/firmware/efi ] && echo UEFI || echo BIOS', 'cat /proc/cmdline && lsinitrd /boot/initramfs-$(uname -r).img | grep lvm', 'systemd-analyze blame | head -10 && systemd-analyze critical-chain'],
+            files: ['Notes/Linux/Linux_Boot_Process_Architecture.md', 'Resources/questions/linux_boot_process_questions.md', 'Resources/answers/linux_boot_process_answers.md']
+          },
+          {
+            id: 'p2-os-quiz',
+            topic: 'OS Internals: Virtual Memory, Paging & Syscall Trace',
+            problem: 'Pass the validation check on kernel vs user space, virtual memory pages, swap thrashing, shell vs terminal, and the 16-step command execution trace.',
+            level: 'L2', weight: 'High', status: 'progress', starred: true, score: 'Self-studied — Quiz Pending',
+            depth: 'Connect August OS notes directly to Linux OOM Killer, context switching, and fork()+execve() mechanics.',
+            hint1: 'Review your Notes/OS/DayXNotes.txt and DayYNotes.txt covering VRAM/paging and the awk execution trace.',
+            hint2: 'Focus on why user-space programs cannot directly touch hardware without triggering a system call trap into kernel space.',
+            solSummary: 'Say "quiz me on OS fundamentals" in chat to complete the 8-question oral verification and mark your August self-study mastered.',
+            solSteps: ['Review Notes/OS/DayXNotes.txt (pages, swap, CPU scheduling)', 'Review Notes/OS/DayYNotes.txt (kernel vs shell, 16-step trace)', 'Pass 8-question quiz >=85%'],
+            files: ['Notes/OS/DayXNotes.txt', 'Notes/OS/DayYNotes.txt', 'Resources/questions/LinuxOSBasic.txt']
+          },
+          {
+            id: 'p2-rdbreak',
+            topic: 'GRUB2 Rescue: Root Password Reset via rd.break',
+            problem: 'You are locked out of root on a RHEL/Rocky 9 VM with SELinux Enforcing. Boot via GRUB2 console and reset the root password without breaking SELinux login.',
+            level: 'L3', weight: 'Critical', status: 'todo', starred: true,
+            depth: 'Execute the exact RHCSA rd.break procedure from memory, including remounting /sysroot rw and creating /.autorelabel.',
+            hint1: 'Interrupt GRUB2 with "e", append a parameter to the linux line to halt inside initramfs before switch_root.',
+            hint2: 'Append rd.break, remount /sysroot as rw, chroot /sysroot, run passwd, and trigger SELinux relabeling before exiting.',
+            solSummary: 'Editing /etc/shadow inside chroot strips its SELinux context. Creating /.autorelabel forces SELinux to fix labels on reboot so ssh/login still work.',
+            solSteps: ['GRUB edit (e) -> append rd.break to linux line -> Ctrl+X', 'mount -o remount,rw /sysroot && chroot /sysroot', 'passwd root && touch /.autorelabel', 'exit && exit'],
+            files: []
+          },
+          {
+            id: 'p2-fstab-emerg',
+            topic: 'Boot Recovery: Emergency Mode & Corrupted Initramfs',
+            problem: 'Server 1 drops into "Welcome to emergency mode!" after a reboot; Server 2 panics with "VFS: Unable to mount root fs". Recover both.',
+            level: 'L3', weight: 'Critical', status: 'todo', starred: true,
+            depth: 'Diagnose /etc/fstab mount typos in emergency.target and rebuild missing/corrupted initramfs via rescue kernel or dracut -f.',
+            hint1: 'Emergency mode usually happens in systemd Stage 5 when mounting disks; VFS panic happens in Stage 3/4 before switch_root.',
+            hint2: 'On Server 1: check journalctl -xb, remount / rw, fix /etc/fstab, test mount -a. On Server 2: boot rescue kernel and run dracut -f.',
+            solSummary: 'Always test /etc/fstab changes with mount -a before rebooting. If initramfs is corrupt, boot an older kernel and rebuild with dracut -f.',
+            solSteps: ['journalctl -xb | grep -i mount && mount -o remount,rw /', 'vi /etc/fstab && mount -a  # Must return 0 errors', 'dracut -f /boot/initramfs-$(uname -r).img $(uname -r)'],
+            files: ['Resources/answers/linux_boot_process_answers.md']
+          },
+          {
+            id: 'p2-cron-timers',
+            topic: 'Scheduling: Silent Cron Failure vs systemd Timers',
+            problem: 'A script works when run manually as ./sync.sh, but fails silently every night in crontab -e. Debug why and convert it into a persistent systemd .timer.',
+            level: 'L1', weight: 'Medium', status: 'todo', starred: false,
+            depth: 'Fix cron minimal $PATH and stderr swallowing, use at/anacron, and author OnCalendar= + Persistent=true systemd timers.',
+            hint1: 'Cron runs with a tiny default $PATH (/usr/bin:/bin) and mails/drops stderr unless redirected.',
+            hint2: 'Check /var/log/cron, use absolute paths + > /var/log/sync.log 2>&1, and pair a .service (Type=oneshot) with a .timer unit.',
+            solSummary: 'Cron fails silently due to minimal $PATH, missing env vars, or relative paths. systemd timers capture output directly in journalctl and support Persistent=true.',
+            solSteps: ['Use absolute paths in crontab: 0 2 * * * /opt/scripts/sync.sh >> /var/log/sync.log 2>&1', 'Create /etc/systemd/system/sync.timer with OnCalendar=daily & Persistent=true', 'systemctl enable --now sync.timer && systemctl list-timers'],
+            files: []
+          },
+          {
+            id: 'p2-logging',
+            topic: 'Logging: Persistent journald & logrotate Setup',
+            problem: 'Journalctl logs disappear after every reboot, and /var/log/app.log grows unchecked without rotating or compressing. Fix both cleanly.',
+            level: 'L2', weight: 'High', status: 'todo', starred: false,
+            depth: 'Configure /etc/systemd/journald.conf Storage=persistent, write rsyslog rules, and configure logrotate with copytruncate/postrotate.',
+            hint1: 'By default on many distros, journald stores logs in volatile /run/log/journal unless persistent storage is enabled.',
+            hint2: 'Set Storage=persistent (or mkdir /var/log/journal) and create /etc/logrotate.d/app tested with logrotate -d.',
+            solSummary: 'Persistent journald survives reboots in /var/log/journal. Logrotate prevents disk outages by rotating, compressing, and pruning old logs.',
+            solSteps: ['Set Storage=persistent in /etc/systemd/journald.conf && systemctl restart systemd-journald', 'Create /etc/logrotate.d/app (daily, rotate 7, compress, missingok, copytruncate)', 'Dry-run test: logrotate -d /etc/logrotate.d/app'],
+            files: []
+          },
+          {
+            id: 'p2-grep-sed',
+            topic: 'Text Processing: grep Regex & Safe sed Config Edits',
+            problem: 'Strip all comments (#) and blank lines from nginx.conf to read active config quickly, and safely replace "Port 22" across 10 config files with backup copies.',
+            level: 'L2', weight: 'Critical', status: 'todo', starred: true,
+            depth: 'Use grep -vE regex filtering and sed -i.bak stream editing without breaking indentation or leaving unbacked edits.',
+            hint1: 'Invert grep matches (-v) using extended regex (-E) anchored to line start (^).',
+            hint2: 'Use grep -vE "^\\s*(#|$)" for clean config viewing and sed -i.bak for automatic backup creation before modifying in place.',
+            solSummary: 'grep -vE filters noise instantly in 1000-line config files; sed -i.bak guarantees a rollback file if a regex replacement goes wrong.',
+            solSteps: ['grep -vE "^\\s*(#|$)" /etc/ssh/sshd_config', 'sed -i.bak "s/^#Port 22/Port 2222/" /etc/ssh/sshd_config', 'grep -rn "ERROR" /var/log/myapp/'],
+            files: []
+          },
+          {
+            id: 'p2-awk-logs',
+            topic: 'Text Processing: awk SSH Attack & 5xx Log Aggregation',
+            problem: 'From /var/log/secure, list the top 5 attacker IPs with failed SSH attempts. From an Nginx access log, count HTTP 5xx errors grouped by URL endpoint.',
+            level: 'L3', weight: 'Critical', status: 'todo', starred: true,
+            depth: 'Master awk field selectors (-F, $NF, $(NF-3)), associative arrays, and sort | uniq -c | sort -nr pipelines.',
+            hint1: 'Filter matching lines first with grep or awk pattern matching, extract the IP/URL field, then count frequencies.',
+            hint2: 'Use $(NF-3) or regex match in awk for /var/log/secure IPs, and awk \'$9 ~ /^5/ {cnt[$7]++} END {for (u in cnt) print cnt[u], u}\' for access logs.',
+            solSummary: 'awk + sort + uniq -c turns gigabytes of unstructured logs into top-offender summaries in milliseconds during live incidents.',
+            solSteps: ['grep "Failed password" /var/log/secure | awk \'{print $(NF-3)}\' | sort | uniq -c | sort -nr | head -5', 'awk \'$9 >= 500 && $9 < 600 {c[$7]++} END {for (k in c) print c[k], k}\' access.log | sort -nr'],
+            files: []
+          },
+          {
+            id: 'p2-rpm-dnf',
+            topic: 'Packages: RPM Script Audit & dnf Transaction Rollback',
+            problem: 'After a dnf update, a service breaks. Find which RPM owns /usr/sbin/ss, inspect what files and install scripts a package uses, and undo the last dnf update.',
+            level: 'L1', weight: 'Medium', status: 'todo', starred: false,
+            depth: 'Query RPM metadata (rpm -qf, -ql, -qR, --scripts), configure EPEL/local repos, and roll back via dnf history.',
+            hint1: 'Use rpm -q flags to inspect ownership, file lists, and pre/post scripts without extracting anything.',
+            hint2: 'Run dnf history list to get the transaction ID, inspect it with dnf history info <ID>, then roll back.',
+            solSummary: 'dnf history undo safely reverts broken package upgrades along with dependency changes, while rpm -qf maps any binary back to its owning package.',
+            solSteps: ['rpm -qf /usr/sbin/ss && rpm -ql iproute && rpm -q --scripts nginx', 'dnf history list && dnf history info <ID>', 'dnf history undo <ID>'],
+            files: []
+          }
+        ]
+      },
+      {
+        id: 'step3',
+        phaseId: 'p2',
+        phaseName: 'Tier 2: Networking, SELinux & Storage',
+        title: 'Step 3: Enterprise Networking, DNS, SSH, Firewalls & Triage',
+        targetLevel: 'Isolate any "Can\'t reach port X" outage across routing, DNS, sockets, firewalld, and packet layers.',
+        problems: [
+          {
+            id: 'p3-subnet',
+            topic: 'TCP/IP: Subnetting Math & Missing Default Gateway',
+            problem: 'Split 10.20.4.0/24 into 4 equal subnets by hand (network, broadcast, usable range). Also fix a server that can ping its local LAN (10.20.4.1) but cannot reach 8.8.8.8.',
+            level: 'L2', weight: 'Critical', status: 'todo', starred: true,
+            depth: 'Compute CIDR masks (/26, /28, /30) mentally and diagnose missing or conflicting default routes with ip route.',
+            hint1: '4 subnets out of /24 borrows 2 host bits (/24 + 2 = /26 = 64 IPs per block). Reaching external IPs requires a default route.',
+            hint2: 'Check ip route show for "default via ..."; test L3 path with ping and traceroute/tracepath.',
+            solSummary: '/26 yields 4 blocks of 64 IPs (62 usable hosts each: .0-.63, .64-.127, .128-.191, .192-.255). External connectivity fails when the default gateway route is absent.',
+            solSteps: ['Subnets: .0/26 (1-62), .64/26 (65-126), .128/26 (129-190), .192/26 (193-254)', 'ip route show  # Check for missing "default via 10.20.4.1"', 'ip route add default via 10.20.4.1 dev eth0  # Persist via nmcli'],
+            files: []
+          },
+          {
+            id: 'p3-sockets',
+            topic: 'Sockets: Port Conflict & TIME_WAIT vs CLOSE_WAIT',
+            problem: 'Nginx fails to start with "Address already in use" on port 80. Meanwhile, a Python microservice exhausts sockets with 8,000 connections stuck in CLOSE_WAIT.',
+            level: 'L3', weight: 'Critical', status: 'todo', starred: true,
+            depth: 'Inspect listening sockets via ss -tulnp, identify port hijackers, and distinguish TIME_WAIT (kernel wait) vs CLOSE_WAIT (app bug leaking FDs).',
+            hint1: 'Find which exact PID holds port 80; recall which TCP state means the remote side closed first but your local app never called close().',
+            hint2: 'Run ss -tulnp | grep :80 to find the PID; run ss -tan to count TCP states.',
+            solSummary: 'ss -tulnp exposes the exact PID/process bound to a port. CLOSE_WAIT means your application failed to close its socket after receiving FIN (code/pool leak).',
+            solSteps: ['ss -tulnp | grep :80  # Find conflicting PID (e.g. httpd holding port 80)', 'ss -tan | awk \'{print $1}\' | sort | uniq -c', 'Inspect leaky app FDs via lsof -p <PID> | wc -l'],
+            files: []
+          },
+          {
+            id: 'p3-dns',
+            topic: 'DNS Chain: /etc/hosts, resolv.conf & curl Timing',
+            problem: 'curl https://api.internal fails with "Could not resolve host" while https://10.0.1.5 works; also /etc/resolv.conf keeps resetting after every reboot. Fix both.',
+            level: 'L2', weight: 'Critical', status: 'todo', starred: false,
+            depth: 'Trace nsswitch.conf -> /etc/hosts -> /etc/resolv.conf -> root -> TLD -> auth, and prevent NetworkManager from overwriting resolv.conf.',
+            hint1: 'Check lookup order in /etc/nsswitch.conf and inspect why NetworkManager overwrites manual edits to /etc/resolv.conf.',
+            hint2: 'Use dig +trace and curl -w "%{time_namelookup}"; configure DNS persistently via nmcli instead of editing /etc/resolv.conf directly.',
+            solSummary: 'NetworkManager regenerates /etc/resolv.conf on connection up. Always set DNS via nmcli con mod <name> ipv4.dns "..." so it persists across reboots.',
+            solSteps: ['cat /etc/nsswitch.conf | grep hosts && cat /etc/resolv.conf', 'dig @8.8.8.8 api.example.com +trace', 'nmcli con mod eth0 ipv4.dns "10.0.0.2 8.8.8.8" && nmcli con up eth0'],
+            files: []
+          },
+          {
+            id: 'p3-ssh',
+            topic: 'SSH: Key Perms Error, Hardening & Bastion Tunnel',
+            problem: 'SSH rejects your key with "Permissions 0644 for id_ed25519 are too open". Harden sshd_config (disable root password) and tunnel local port 15432 to internal DB:5432.',
+            level: 'L2', weight: 'High', status: 'todo', starred: false,
+            depth: 'Enforce 0600 private keys / 0700 .ssh, validate sshd_config with sshd -t before reloading, and build ProxyJump + -L tunnels.',
+            hint1: 'SSH strictly refuses private keys readable by group or others. Never reload sshd after config edits without testing syntax first.',
+            hint2: 'chmod 600 ~/.ssh/id_ed25519; test with sshd -t; use ssh -L local:target:port bastion for port forwarding.',
+            solSummary: 'Private keys must be 0600 and ~/.ssh must be 0700. Always keep a second SSH session open and run sshd -t before reloading sshd.',
+            solSteps: ['chmod 700 ~/.ssh && chmod 600 ~/.ssh/id_ed25519', 'sshd -t && systemctl reload sshd', 'ssh -L 15432:10.0.2.15:5432 -N user@bastion.example.com'],
+            files: []
+          },
+          {
+            id: 'p3-firewall-tcpdump',
+            topic: 'firewalld Rich Rules & tcpdump Drop Diagnosis',
+            problem: 'An app listens on 0.0.0.0:8080, but clients time out (yet localhost curl works). Open 8080 persistently, restrict SSH to 10.10.0.0/16, and prove packets arrive with tcpdump.',
+            level: 'L3', weight: 'Critical', status: 'todo', starred: true,
+            depth: 'Use firewalld runtime vs --permanent, rich rules, and distinguish firewall DROP (silence/timeout) vs closed port (TCP RST) using tcpdump.',
+            hint1: 'Running firewall-cmd without --permanent loses rules on reboot; running WITH --permanent requires --reload to apply immediately.',
+            hint2: 'Watch incoming SYN packets on port 8080 via tcpdump -i any port 8080 -nn; apply --permanent + --reload.',
+            solSummary: 'Localhost works + external hangs = host firewall drop. tcpdump proves packets reach the NIC while firewalld drops them before the socket.',
+            solSteps: ['tcpdump -i eth0 port 8080 -nn  # Verify SYN arrives without SYN-ACK', 'firewall-cmd --permanent --add-port=8080/tcp', 'firewall-cmd --permanent --add-rich-rule=\'rule family="ipv4" source address="10.10.0.0/16" service name="ssh" accept\' && firewall-cmd --reload'],
+            files: []
+          },
+          {
+            id: 'p3-nmcli-chrony',
+            topic: 'nmcli Static NIC & chrony NTP Clock Drift',
+            problem: 'Assign static IP 192.168.50.20/24 + gateway via nmcli on eth1, and diagnose a server whose clock drifted 5 minutes causing TLS token errors.',
+            level: 'L2', weight: 'High', status: 'todo', starred: false,
+            depth: 'Modify NetworkManager profiles cleanly and verify NTP sources, stratum, and stepping with chronyc.',
+            hint1: 'Use nmcli con mod (not temporary ip addr add) to make static IPs survive reboot; RHEL 9 uses chronyd for NTP.',
+            hint2: 'Bring connection up with nmcli con up eth1; check chronyc sources and timedatectl.',
+            solSummary: 'ip addr add is ephemeral; nmcli persists profiles in /etc/NetworkManager/system-connections/. chronyc sources -v confirms active NTP sync (*).',
+            solSteps: ['nmcli con mod eth1 ipv4.addresses 192.168.50.20/24 ipv4.gateway 192.168.50.1 ipv4.method manual && nmcli con up eth1', 'chronyc sources -v && chronyc makestep', 'timedatectl status'],
+            files: []
+          }
+        ]
+      },
+      {
+        id: 'step4',
+        phaseId: 'p2',
+        phaseName: 'Tier 2: Networking, SELinux & Storage',
+        title: 'Step 4: SELinux Security, ACLs, Disks, /etc/fstab & Live LVM',
+        targetLevel: 'Resolve SELinux blocks cleanly in Enforcing mode and manage multi-disk LVM storage with zero downtime.',
+        problems: [
+          {
+            id: 'p4-selinux-mv',
+            topic: 'SELinux: Why mv Broke Apache (403 Forbidden)',
+            problem: 'You ran "mv /tmp/index.html /var/www/html/" and set chmod 644. Apache still returns 403 Forbidden with SELinux Enforcing. Explain why mv caused it and fix persistently.',
+            level: 'L3', weight: 'Critical', status: 'todo', starred: true,
+            depth: 'Understand mv (preserves source context user_tmp_t) vs cp (inherits target context), chcon vs semanage fcontext + restorecon.',
+            hint1: 'Standard permissions look fine (644). Check the extended security context label on /var/www/html/index.html.',
+            hint2: 'Inspect with ls -Z; mv carried user_tmp_t from /tmp. Restore the directory policy default instead of using temporary chcon.',
+            solSummary: 'mv keeps original SELinux labels; restorecon resets labels based on system policy, and semanage fcontext registers permanent custom rules.',
+            solSteps: ['ls -Z /var/www/html/index.html  # Shows user_tmp_t instead of httpd_sys_content_t', 'restorecon -Rv /var/www/html/', 'For custom dir /web: semanage fcontext -a -t httpd_sys_content_t "/web(/.*)?" && restorecon -Rv /web'],
+            files: []
+          },
+          {
+            id: 'p4-selinux-port',
+            topic: 'SELinux: Non-Standard Port 8088 & AVC Audit Triage',
+            problem: 'Nginx/httpd fails to bind to custom port 8088 with Permission Denied, even as root with firewalld allowing 8088. Fix it while keeping SELinux Enforcing.',
+            level: 'L3', weight: 'Critical', status: 'todo', starred: true,
+            depth: 'Read AVC denials in /var/log/audit/audit.log via ausearch & audit2why, add custom ports with semanage port, and toggle booleans (setsebool -P).',
+            hint1: 'SELinux only allows http_port_t on standard web ports (80, 443, 8008, 8080, etc.). Audit logs capture the exact denial.',
+            hint2: 'Check ausearch -m avc -ts recent | audit2why; inspect allowed HTTP ports via semanage port -l | grep http_port_t.',
+            solSummary: 'Never disable SELinux for port/DB blocks. Authorize the port via semanage port and allow outbound DB/network calls via setsebool -P.',
+            solSteps: ['ausearch -m avc -ts recent | audit2why', 'semanage port -a -t http_port_t -p tcp 8088', 'setsebool -P httpd_can_network_connect on  # If proxying/DB connecting'],
+            files: []
+          },
+          {
+            id: 'p4-acls',
+            topic: 'POSIX ACLs: Multi-User Granular Access',
+            problem: 'Allow user "auditor" read-only access to /var/log/secure and automatic rx inheritance on future files inside /opt/reports without changing owner/group.',
+            level: 'L2', weight: 'Medium', status: 'todo', starred: false,
+            depth: 'Manage access ACLs and default directory inheritance ACLs with setfacl/getfacl.',
+            hint1: 'Standard rwx permissions only allow 1 owner and 1 group; POSIX ACLs attach extra per-user entries (indicated by + in ls -l).',
+            hint2: 'Use setfacl -m u:user:perms and d:u:user:perms for default directory inheritance.',
+            solSummary: 'Default ACLs (d:) ensure newly created files inside a directory automatically inherit the specified user/group permissions.',
+            solSteps: ['setfacl -m u:auditor:r /var/log/secure', 'setfacl -m u:auditor:rx,d:u:auditor:rx /opt/reports', 'getfacl /opt/reports'],
+            files: []
+          },
+          {
+            id: 'p4-gpt-fstab',
+            topic: 'Disks: GPT Partitioning & UUID-Safe /etc/fstab',
+            problem: 'Partition a new 10GB disk with GPT, format it XFS, and mount it at /data persistently so disk device renaming (/dev/sdb -> /dev/sdc) never breaks boot.',
+            level: 'L2', weight: 'Critical', status: 'todo', starred: false,
+            depth: 'Use parted/gdisk, mkfs.xfs, blkid UUIDs (never raw /dev/sdX in fstab), and verify cleanly with mount -a.',
+            hint1: 'Raw device names like /dev/sdb can shift if disks are added/removed. What unique identifier is embedded inside the formatted filesystem?',
+            hint2: 'Create GPT partition via parted, format with mkfs.xfs, grab UUID with blkid, add to /etc/fstab, and verify with mount -a.',
+            solSummary: 'Using UUID= in /etc/fstab prevents boot drops into emergency mode if storage controller enumeration order changes.',
+            solSteps: ['parted -s /dev/sdb mklabel gpt mkpart primary xfs 1MiB 100%', 'mkfs.xfs /dev/sdb1 && blkid /dev/sdb1', 'Add UUID=<uuid> /data xfs defaults 0 0 to /etc/fstab && mount -a'],
+            files: []
+          },
+          {
+            id: 'p4-lvm-extend',
+            topic: 'LVM: Multi-Disk Creation & Zero-Downtime XFS Resize',
+            problem: 'Combine two 5GB disks into VG vg_app, create a 6GB XFS LV lv_web mounted at /web, then add a 3rd disk and grow /web to 12GB live without unmounting.',
+            level: 'L3', weight: 'Critical', status: 'todo', starred: true,
+            depth: 'Master PV -> VG -> LV lifecycle, online filesystem expansion (lvextend -r / xfs_growfs), and know why XFS cannot be shrunk.',
+            hint1: 'LVM layers: Physical Volumes (disks) -> Volume Group (pool) -> Logical Volume (virtual partition) -> Filesystem.',
+            hint2: 'Use pvcreate, vgcreate, lvcreate; extend online using vgextend + lvextend -r (which invokes xfs_growfs automatically).',
+            solSummary: 'lvextend -r extends both the Logical Volume AND the mounted XFS/ext4 filesystem atomically with zero downtime. (XFS supports online grow only, never shrink).',
+            solSteps: ['pvcreate /dev/sdb /dev/sdc && vgcreate vg_app /dev/sdb /dev/sdc', 'lvcreate -L 6G -n lv_web vg_app && mkfs.xfs /dev/vg_app/lv_web', 'vgextend vg_app /dev/sdd && lvextend -r -L +6G /dev/vg_app/lv_web'],
+            files: []
+          },
+          {
+            id: 'p4-hidden-mount',
+            topic: 'Storage Triage: Hidden Data Under Mount + Swap/autofs',
+            problem: 'df -h shows / is 95% full, yet du -sh /* only adds up to 40%. Meanwhile, a VM needs 2GB swap and an NFS mount that won\'t hang boot if offline. Solve all 3.',
+            level: 'L3', weight: 'High', status: 'todo', starred: false,
+            depth: 'Spot hidden files written to an unmounted directory before a mount point covered them, add 0600 swapfiles, and configure autofs.',
+            hint1: 'If an app writes 20GB into /mnt/backup while the backup disk was unmounted, and then the disk mounts on top of /mnt/backup, du sees the disk instead of the hidden files!',
+            hint2: 'Bind-mount / to /mnt/rootview to inspect under mount points without unmounting; use fallocate + mkswap + swapon; use autofs for NFS.',
+            solSummary: 'Mounting a filesystem hides pre-existing files inside that mount-point directory (df counts them, du cannot see them). Use autofs so missing NFS shares never hang boot.',
+            solSteps: ['mkdir /mnt/rv && mount --bind / /mnt/rv && du -sh /mnt/rv/mnt/backup', 'fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile', 'Configure /etc/auto.master.d/nfs.autofs for on-demand NFS mounting'],
+            files: []
+          }
+        ]
+      },
+      {
+        id: 'step5',
+        phaseId: 'p3',
+        phaseName: 'Tier 3: Scripting & AZ-104 Cloud',
+        title: 'Step 5: Production Bash & Python SRE Automation',
+        targetLevel: 'Write clean, safe, idempotent automation scripts from scratch with strict error handling and CLI flags.',
+        problems: [
+          {
+            id: 'p5-bash-strict',
+            topic: 'Bash: Defensive Script with Strict Mode, Traps & getopts',
+            problem: 'Write a backup & cleanup script accepting -s <src> and -d <dest> flags. It must fail immediately on unset vars/pipe errors and remove its /tmp/backup.lock even on Ctrl+C.',
+            level: 'L2', weight: 'High', status: 'todo', starred: true,
+            depth: 'Use set -euo pipefail, trap cleanup EXIT INT TERM, getopts parsing, and safe variable quoting.',
+            hint1: 'Standard bash silently ignores failed commands in pipelines and expands unset variables to empty strings (dangerous with rm -rf "$VAR/*").',
+            hint2: 'Start with set -euo pipefail; define cleanup() and register it with trap cleanup EXIT.',
+            solSummary: 'Strict mode (set -euo pipefail) + trap guarantees scripts never silently continue after errors or leave stale lock files behind.',
+            solSteps: ['#!/usr/bin/env bash\nset -euo pipefail', 'trap "rm -f /tmp/backup.lock" EXIT INT TERM', 'while getopts "s:d:" opt; do case $opt in s) SRC="$OPTARG";; d) DST="$OPTARG";; esac; done'],
+            files: []
+          },
+          {
+            id: 'p5-bash-files',
+            topic: 'Bash: Safe Line Parsing (Whitespace & Word-Splitting)',
+            problem: 'Write a script that reads /etc/passwd line-by-line to list users with UID >= 1000 and /bin/bash shell, plus safely iterates filenames containing spaces.',
+            level: 'L2', weight: 'Medium', status: 'todo', starred: false,
+            depth: 'Avoid the "for line in $(cat file)" anti-pattern; use while IFS= read -r and proper double-quoting.',
+            hint1: 'Using "for f in $(ls)" breaks immediately on spaces and newlines in filenames.',
+            hint2: 'Use "while IFS=: read -r user _ uid _ _ _ shell; do ... done < /etc/passwd" and find -print0 | xargs -0.',
+            solSummary: 'while IFS= read -r reads lines cleanly without word splitting, preserving whitespace and avoiding subshell bugs.',
+            solSteps: ['while IFS=: read -r user _ uid _ _ _ shell; do [[ $uid -ge 1000 && $shell == "/bin/bash" ]] && echo "$user"; done < /etc/passwd', 'Always quote "$var" and use [[ ... ]] instead of [ ... ]'],
+            files: []
+          },
+          {
+            id: 'p5-python-watchdog',
+            topic: 'Python SRE: Service, Disk & Load Health CLI Tool',
+            problem: 'Build a Python CLI tool (stored in D:\\DevOps-Journey\\Scripts) using argparse & subprocess that checks systemd service state, disk %, load avg, and returns exit code 2 on breach.',
+            level: 'L3', weight: 'High', status: 'todo', starred: false,
+            depth: 'Write safe subprocess calls (list args, no shell=True), shutil.disk_usage, os.getloadavg, structured JSON logging, and try/except.',
+            hint1: 'Never pass user input into subprocess.run(..., shell=True) due to command injection risk.',
+            hint2: 'Use subprocess.run(["systemctl", "is-active", svc], capture_output=True, text=True) and shutil.disk_usage("/").',
+            solSummary: 'Monitoring tools must return deterministic UNIX exit codes (0=OK, 1=WARN, 2=CRIT) and handle timeouts/missing binaries via try/except.',
+            solSteps: ['Parse --service and --max-disk via argparse.ArgumentParser', 'Check systemctl via subprocess.run(["systemctl", "is-active", args.service])', 'Compute used_pct via shutil.disk_usage("/") and sys.exit(2) if breached'],
+            files: []
+          }
+        ]
+      },
+      {
+        id: 'step6',
+        phaseId: 'p3',
+        phaseName: 'Tier 3: Automation & AZ-104 Cloud',
+        title: 'Step 6: Dedicated Azure Cloud Sprint (AZ-104)',
+        targetLevel: 'Architect and troubleshoot Azure Identity, Hub-Spoke Networking, Private Endpoints, Storage & Monitoring.',
+        problems: [
+          {
+            id: 'p6-iam-policy',
+            topic: 'Azure Identity: RBAC Scope, Locks & Deny Policies',
+            problem: 'Contractors must reboot VMs in rg-app only, must not delete the production VNet even if they have Owner/Contributor, and any new resource missing an "Env" tag must be blocked.',
+            level: 'L2', weight: 'High', status: 'todo', starred: false,
+            depth: 'Combine Entra ID groups, Resource Group RBAC scopes, CanNotDelete Resource Locks, and Azure Policy Deny effects.',
+            hint1: 'RBAC controls who can act; what feature blocks deletion even for an Owner, and what enforces tagging rules at deployment time?',
+            hint2: 'Assign Virtual Machine Contributor at RG scope, attach a Delete lock on the VNet, and assign a "Require a tag on resources" Azure Policy.',
+            solSummary: 'RBAC grants permissions, Locks prevent accidental deletion regardless of RBAC, and Azure Policy enforces governance standards like mandatory tags.',
+            solSteps: ['Assign VM Contributor RBAC role to Entra ID group at rg-app scope', 'Add CanNotDelete resource lock on prod VNet', 'Assign Azure Policy with Deny effect for missing "Env" tag'],
+            files: []
+          },
+          {
+            id: 'p6-vnet-lb',
+            topic: 'Azure Networking: Peering Transitivity, NSGs & LB Probes',
+            problem: 'Spoke-A and Spoke-B are both peered to Hub VNet, yet Spoke-A cannot reach Spoke-B. Also a VM behind Standard Load Balancer stops receiving traffic after adding an NSG.',
+            level: 'L3', weight: 'Critical', status: 'todo', starred: true,
+            depth: 'Know VNet peering is non-transitive (requires Hub firewall/NVA + UDRs), NSG AzureLoadBalancer service tag, and Azure Bastion.',
+            hint1: 'Does VNet peering between A<->Hub and B<->Hub automatically route traffic between A and B? And what source IP does Azure LB use for health probes?',
+            hint2: 'Enable forwarding + UDR next-hop VirtualAppliance (or direct A<->B peering); allow the AzureLoadBalancer service tag inbound in the NSG.',
+            solSummary: 'VNet peering is strictly non-transitive. Standard Load Balancer health probes originate from 168.63.129.16 (AzureLoadBalancer service tag) and get dropped if NSGs block it.',
+            solSteps: ['Add direct Spoke-A <-> Spoke-B peering OR route via Hub Firewall with User Defined Routes (UDR)', 'Allow inbound AzureLoadBalancer service tag on health probe port in NSG', 'Use Azure Bastion instead of public SSH ports'],
+            files: []
+          },
+          {
+            id: 'p6-priv-dns',
+            topic: 'Azure Storage & Private Endpoints (Split-Brain DNS)',
+            problem: 'You locked down a Storage Account with a Private Endpoint and disabled public network access. VMs inside the VNet still resolve the public IP and get 403 Forbidden. Fix it.',
+            level: 'L3', weight: 'Critical', status: 'todo', starred: true,
+            depth: 'Configure Azure Private DNS Zones (privatelink.blob.core.windows.net) linked to the VNet and secure Blob/Files with RBAC/SAS.',
+            hint1: 'Disabling public access stops external connections, but VMs will keep hitting the public IP unless DNS resolves the storage hostname to its private VNet IP.',
+            hint2: 'Create and link a Private DNS Zone (privatelink.blob.core.windows.net) to the VNet with an A record pointing to the Private Endpoint NIC.',
+            solSummary: 'Private Endpoints require a linked Private DNS Zone so VNet workloads resolve *.blob.core.windows.net to the 10.x private IP instead of the public endpoint.',
+            solSteps: ['Create Private DNS Zone: privatelink.blob.core.windows.net', 'Add Virtual Network Link from DNS Zone to your VNet', 'Verify inside VM: nslookup mystorage.blob.core.windows.net returns 10.x.x.x'],
+            files: []
+          },
+          {
+            id: 'p6-monitor-mock',
+            topic: 'Azure Compute, Monitor KQL Alerts & AZ-104 Mock',
+            problem: 'Configure VMSS across Availability Zones with CPU > 80% auto-scale + Log Analytics alert rule, and complete the 2-hour timed AZ-104 mock exam (>=80% target).',
+            level: 'L2', weight: 'High', status: 'todo', starred: false,
+            depth: 'Distinguish Availability Sets vs Zones, L4 LB vs L7 App Gateway (WAF/path routing), Azure Backup recovery vaults, and KQL log queries.',
+            hint1: 'Availability Sets protect inside one datacenter (rack/power); which option protects against an entire datacenter outage?',
+            hint2: 'Deploy VMSS across Zones 1,2,3; configure Diagnostic Settings -> Log Analytics Workspace -> Alert Rule.',
+            solSummary: 'Availability Zones span independent physical datacenters (99.99% SLA). Complete AZ-104 mock and review every missed question before Phase 4.',
+            solSteps: ['Deploy VMSS across Zones 1, 2, 3 with scale-out rule (CPU > 80% for 5m)', 'Send VM Syslog/Metrics to Log Analytics & create Action Group alert', 'Pass 2-hr AZ-104 Mock Exam (>=80%)'],
+            files: []
+          }
+        ]
+      },
+      {
+        id: 'step7',
+        phaseId: 'p4',
+        phaseName: 'Tier 4: DevOps Tooling, Containers & Capstone',
+        title: 'Step 7: Git Internals, Ansible Roles, CI/CD & Terraform IaC',
+        targetLevel: 'Automate fleets idempotently, recover broken Git histories, ship CI/CD pipelines, and manage Terraform state safely.',
+        problems: [
+          {
+            id: 'p7-git-rescue',
+            topic: 'Git: Merge Conflict Rebase & Recovering Hard Reset',
+            problem: 'An engineer accidentally ran "git reset --hard HEAD~3" losing 3 unpushed commits, and a feature branch has a 3-file conflict against main. Recover the lost commits and rebase cleanly.',
+            level: 'L2', weight: 'High', status: 'todo', starred: false,
+            depth: 'Use git reflog to rescue "lost" commits, resolve interactive rebase conflicts cleanly, and maintain clean linear history.',
+            hint1: 'Git keeps a local journal of every HEAD movement for ~90 days even after reset --hard.',
+            hint2: 'Run git reflog to find the pre-reset SHA and reset/cherry-pick back; use git rebase origin/main and git rebase --continue after conflict resolution.',
+            solSummary: 'Commits are rarely lost locally in Git — git reflog records previous HEAD pointers so you can restore exact state instantly.',
+            solSteps: ['git reflog  # Locate commit hash before reset --hard', 'git reset --hard <recovered_sha>', 'git fetch && git rebase origin/main  # Fix conflicts -> git add -> git rebase --continue'],
+            files: []
+          },
+          {
+            id: 'p7-ansible-role',
+            topic: 'Ansible: Idempotent Role, Jinja2, Vault & Rolling Update',
+            problem: 'Build an Ansible role that deploys Nginx across 6 web nodes in batches of 2 (zero downtime), renders a Jinja2 vhost template, encrypts TLS keys via Vault, and reloads only on change.',
+            level: 'L3', weight: 'Critical', status: 'todo', starred: true,
+            depth: 'Achieve true idempotency (second run = changed=0), use serial rolling updates, handlers, and ansible-vault.',
+            hint1: 'Rolling updates in Ansible are controlled at the play level; config-triggered service reloads use a special block called a handler.',
+            hint2: 'Set serial: 2 in the playbook; use template module with notify: Reload nginx; encrypt secrets with ansible-vault encrypt.',
+            solSummary: 'Handlers fire only when a task reports changed=true, and serial: 2 prevents taking down all backend nodes simultaneously.',
+            solSteps: ['ansible-galaxy init roles/nginx_web', 'Use serial: 2 + pre_tasks/post_tasks or handlers with notify: Reload nginx', 'ansible-vault encrypt roles/nginx_web/vars/secrets.yml && ansible-playbook site.yml --check --diff'],
+            files: []
+          },
+          {
+            id: 'p7-cicd-pipeline',
+            topic: 'CI/CD: 3-Stage GitLab Pipeline with Gates & Artifacts',
+            problem: 'Author a .gitlab-ci.yml pipeline (lint -> test -> deploy) that runs shellcheck/ansible-lint, passes test reports via artifacts, and requires manual approval for prod only.',
+            level: 'L2', weight: 'High', status: 'todo', starred: false,
+            depth: 'Structure multi-stage pipelines, caching, artifacts, protected environment variables, and manual approval rules.',
+            hint1: 'Jobs in one stage run in parallel and share files with later stages only if explicitly exported.',
+            hint2: 'Use stages: [lint, test, deploy], artifacts: paths:, and rules: if: $CI_COMMIT_BRANCH == "main" with when: manual.',
+            solSummary: 'Every CI job runs in an ephemeral container; artifacts pass outputs forward and protected main rules prevent accidental prod pushes.',
+            solSteps: ['Define stages: [lint, test, deploy] in .gitlab-ci.yml', 'Export reports via artifacts: expire_in: 1 week', 'Add environment: name: production + when: manual on deploy job'],
+            files: []
+          },
+          {
+            id: 'p7-terraform-state',
+            topic: 'Terraform: Modules, for_each & State Lock Recovery',
+            problem: 'Provision an Azure VNet + 2 VMs via reusable modules using for_each and remote Blob state. Later a CI job crashes mid-apply leaving the state locked, plus someone manually edited a tag in Portal.',
+            level: 'L3', weight: 'Critical', status: 'todo', starred: true,
+            depth: 'Avoid count index shifting bugs by using for_each, configure azurerm backend, safely unlock stuck state, and reconcile drift.',
+            hint1: 'Using count on a list shifts indexes if you remove item 0 (destroying/recreating VMs!). Stuck locks happen when apply exits abruptly.',
+            hint2: 'Use for_each = var.vms_map; confirm no active run before terraform force-unlock <LOCK_ID>; inspect drift via terraform plan.',
+            solSummary: 'for_each keys state by map key instead of list index. Always inspect terraform plan before applying or unlocking remote state.',
+            solSteps: ['Configure backend "azurerm" in terraform{} block', 'Refactor VM module to use for_each = toset(["web1", "web2"])', 'Check Lock ID -> terraform force-unlock <LOCK_ID> -> terraform plan'],
+            files: []
+          }
+        ]
+      },
+      {
+        id: 'step8',
+        phaseId: 'p4',
+        phaseName: 'Tier 4: DevOps Tooling, Containers & Capstone',
+        title: 'Step 8: Containers, SRE Observability & Final Mock Capstones',
+        targetLevel: 'Tie Linux internals to Docker/Kubernetes, monitor Golden Signals, and pass full timed mock exams.',
+        problems: [
+          {
+            id: 'p8-docker-k8s',
+            topic: 'Containers & K8s: Namespaces, Exit 137 vs 143 & CrashLoop',
+            problem: 'A Kubernetes Pod restarts with Exit Code 137 (OOMKilled) while another gets stuck in ImagePullBackOff. Tie container isolation back to Linux cgroups/namespaces and fix both.',
+            level: 'L3', weight: 'Critical', status: 'todo', starred: true,
+            depth: 'Explain containers as Linux processes (cgroups = resource limits, namespaces = PID/net/mnt isolation), Exit 137 (128+9 SIGKILL) vs 143 (128+15 SIGTERM), and K8s triage.',
+            hint1: 'Exit codes above 128 equal 128 + Linux signal number (9 = SIGKILL, 15 = SIGTERM).',
+            hint2: 'Inspect events via kubectl describe pod and previous container logs via kubectl logs <pod> --previous.',
+            solSummary: 'Containers are standard Linux processes constrained by cgroups (Exit 137 = kernel/cgroup OOM SIGKILL). Always inspect describe events + --previous logs.',
+            solSteps: ['kubectl describe pod <name>  # Check Events + Last State: OOMKilled (Exit 137)', 'kubectl logs <name> --previous  # See crash trace before restart', 'Increase resources.limits.memory or fix imagePullSecrets / tag'],
+            files: []
+          },
+          {
+            id: 'p8-sre-perf',
+            topic: 'SRE Observability: Golden Signals, vmstat & iostat',
+            problem: 'Define an Error Budget for a 99.9% monthly SLO, then diagnose a slow Linux API node using vmstat and iostat to distinguish CPU saturation vs memory swapping vs disk await.',
+            level: 'L3', weight: 'High', status: 'todo', starred: false,
+            depth: 'Calculate monthly error budget (43.2 min for 99.9%), interpret vmstat si/so/wa/r columns and iostat await/%util, and write PromQL error-rate queries.',
+            hint1: '30 days = 43,200 minutes; 0.1% downtime budget = ~43 minutes. In vmstat, si/so means active memory swapping.',
+            hint2: 'Check vmstat 1 5 (watch r > cores, wa > 20%, si/so > 0) and iostat -xz 1 (await latency ms).',
+            solSummary: 'Use USE Method (Utilization, Saturation, Errors) via vmstat/iostat alongside the 4 Golden Signals (Latency, Traffic, Errors, Saturation).',
+            solSteps: ['vmstat 1 5  # Check r (CPU queue), si/so (swap thrash), wa (I/O wait)', 'iostat -xz 1 3  # Check %util and r_await/w_await latency', '99.9% SLO = 43.2m monthly error budget; track via PromQL rate()'],
+            files: []
+          },
+          {
+            id: 'p8-capstone',
+            topic: 'Final Transformation: 3-Hr RHCSA Mock + 40-Q Baseline Re-take',
+            problem: 'Execute a complete 3-hour timed RHCSA lab simulation (rd.break, LVM resize, SELinux non-standard port, firewalld, systemd timer, fstab) + re-take the 40-question baseline (>=75%).',
+            level: 'L3', weight: 'Critical', status: 'todo', starred: true,
+            depth: 'Validate end-to-end readiness under exam time pressure without notes, measuring final growth from 44% July baseline to >=75%+.',
+            hint1: 'Treat this exactly like the live exam: broken VM + task list + 3-hour timer, verifying reboot persistence for every task.',
+            hint2: 'Reboot your lab VM at the end of the mock and confirm every service, LVM mount, SELinux label, and firewall rule survives reboot.',
+            solSummary: 'Everything in RHCSA must persist across a full reboot. Passing >=75% confirms complete transformation to Mid-Level Linux Platform / DevOps / SRE.',
+            solSteps: ['Execute all timed lab tasks without docs', 'Reboot VM and run verification checklist (lsblk, sestatus, firewall-cmd --list-all, systemctl is-active)', 'Re-take 40-question assessment from Jul 16 (44% -> >=75%)'],
+            files: []
+          }
+        ]
+      }
+    ];
+
+    const RUBRIC = [
+      {
+        pillar: '1. Linux Systems & Boot Internals',
+        badge: 'Core Bedrock',
+        junior: 'Runs basic commands (ls, cd, top), restarts services blindly, reads simple logs.',
+        jobReady: 'Traces boot stages from UEFI to systemd, resets root via rd.break, diagnoses D-state I/O hangs via /proc/<PID>/wchan & dmesg, and writes hardened systemd units.',
+        check: 'Mastered: FHS, Inodes, Processes, systemd, Boot Process. Next: rd.break lab, grep/sed/awk.'
+      },
+      {
+        pillar: '2. Enterprise Networking & Security',
+        badge: 'Zero-Fear Triage',
+        junior: 'Disables firewalld and sets SELinux=Disabled whenever a port or web app fails.',
+        jobReady: 'Calculates CIDR subnets by hand, traces DNS chains with dig +trace, isolates timeouts with ss/tcpdump/firewalld, and resolves SELinux AVC denials with semanage/audit2why.',
+        check: 'Mastered: SUID/SGID/Sticky, visudo rules. Next: Networking, firewalld, SELinux labs.'
+      },
+      {
+        pillar: '3. Storage & High-Reliability Filesystems',
+        badge: 'Zero-Downtime Ops',
+        junior: 'Fears touching /etc/fstab or disk partitions; deletes open logs and wonders why df -h stays full.',
+        jobReady: 'Fixes inode exhaustion & open deleted files (lsof +L1), mounts safely via UUIDs, spots hidden mounts, and extends multi-disk LVM XFS volumes online in <10 mins.',
+        check: 'Mastered: Inodes & lsof +L1. Next: Partitioning, fstab, LVM speed runs.'
+      },
+      {
+        pillar: '4. Automation & Defensive Scripting',
+        badge: 'Force Multiplier',
+        junior: 'Writes brittle one-off bash commands without quoting or error handling; repeats manual work.',
+        jobReady: 'Builds idempotent Bash (set -euo pipefail, traps, getopts) and Python SRE tools (subprocess, argparse, API alerts) plus Ansible roles with Vault secrets.',
+        check: 'Next: Phase 3 Bash/Python sprint + Phase 4 Ansible roles.'
+      },
+      {
+        pillar: '5. Cloud (Azure AZ-104) & Terraform IaC',
+        badge: 'Infrastructure as Code',
+        junior: 'Clicks around the cloud portal manually to build VMs and opens SSH 0.0.0.0/0 to everyone.',
+        jobReady: 'Designs least-privilege RBAC & Azure Policies, hub-spoke VNets with Private DNS/Bastion, and provisions repeatable modules using Terraform with locked remote state.',
+        check: 'Next: Phase 3 Dedicated AZ-104 Sprint + Phase 4 Terraform.'
+      },
+      {
+        pillar: '6. CI/CD, Containers & Observability',
+        badge: 'Modern Platform SRE',
+        junior: 'Treats Docker/K8s and CI/CD pipelines as black boxes; freezes when a pipeline or pod fails.',
+        jobReady: 'Authors multi-stage CI/CD pipelines, links container cgroups/namespaces back to Linux processes, debugs Exit 137/CrashLoopBackOff, and tracks SLIs/SLOs & Golden Signals.',
+        check: 'Next: Phase 4 CI/CD, Observability & Container bridge.'
+      }
+    ];
+
+    const STORAGE_KEY = 'devops_transformation_hub_v2';
+    let saved = { status: {}, stars: {} };
+    try {
+      saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"status":{},"stars":{}}');
+      if (!saved.status) saved.status = {};
+      if (!saved.stars) saved.stars = {};
+    } catch (_) {
+      saved = { status: {}, stars: {} };
+    }
+
+    let currentView = 'sheet';
+    let expandedSteps = new Set(['step1', 'step2']);
+    let starOnly = false;
+    let activeDrawerId = null;
+
+    function escHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getStatus(p) {
+      return saved.status[p.id] || p.status;
+    }
+
+    function isStarred(p) {
+      return saved.stars[p.id] !== undefined ? saved.stars[p.id] : p.starred;
+    }
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      } catch (_) {}
+    }
+
+    function allProblems() {
+      return STEPS.flatMap(s => s.problems.map(p => ({ ...p, stepId: s.id, stepTitle: s.title, phaseId: s.phaseId })));
+    }
+
+    function updateKPIs() {
+      const list = allProblems();
+      const solved = list.filter(p => getStatus(p) === 'done').length;
+      const revise = list.filter(p => isStarred(p)).length;
+      const pct = list.length ? Math.round((solved / list.length) * 100) : 0;
+      document.getElementById('statSolved').textContent = solved;
+      document.getElementById('statReview').textContent = revise;
+      document.getElementById('statTotal').textContent = list.length;
+      document.getElementById('globalPct').textContent = pct + '%';
+      document.getElementById('globalBar').style.width = pct + '%';
+    }
+
+    function levelBadge(level) {
+      if (level === 'L1') return { cls: 'bg-[var(--success)]/15 text-[var(--success)]', txt: 'L1 Foundation' };
+      if (level === 'L2') return { cls: 'bg-[var(--primary)]/15 text-[var(--primary)]', txt: 'L2 Intermediate' };
+      return { cls: 'bg-[var(--error)]/15 text-[var(--error)]', txt: 'L3 Production Hard' };
+    }
+
+    function statusMeta(st) {
+      if (st === 'done') return { badge: 'bg-[var(--success)]/15 text-[var(--success)]', label: 'Solved' };
+      if (st === 'progress') return { badge: 'bg-[var(--warning)]/20 text-[var(--warning)]', label: 'Quiz Pending' };
+      return { badge: 'bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--border)]', label: 'Unsolved' };
+    }
+
+    function populateStepFilter() {
+      const sel = document.getElementById('filterStep');
+      STEPS.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = s.title;
+        sel.appendChild(opt);
+      });
+    }
+
+    function matchesSheetFilters(p, stepId) {
+      const fStep = document.getElementById('filterStep').value;
+      const fLevel = document.getElementById('filterLevel').value;
+      const fStatus = document.getElementById('filterStatus').value;
+      const q = document.getElementById('sheetSearch').value.trim().toLowerCase();
+
+      if (fStep !== 'all' && stepId !== fStep) return false;
+      if (fLevel !== 'all' && p.level !== fLevel) return false;
+      if (fStatus !== 'all' && getStatus(p) !== fStatus) return false;
+      if (starOnly && !isStarred(p)) return false;
+      if (q) {
+        const hay = [p.topic, p.problem, p.depth, p.hint1, p.hint2, p.solSummary, ...(p.solSteps || [])].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function renderSheet() {
+      const container = document.getElementById('stepsContainer');
+      let html = '';
+
+      STEPS.forEach(step => {
+        const filtered = step.problems.filter(p => matchesSheetFilters(p, step.id));
+        if (filtered.length === 0) return;
+
+        const doneCount = step.problems.filter(p => getStatus(p) === 'done').length;
+        const pct = Math.round((doneCount / step.problems.length) * 100);
+        const isOpen = expandedSteps.has(step.id);
+
+        html += `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+            <button type="button" data-toggle-step="${step.id}" class="w-full px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left hover:bg-[var(--accent)]/40 transition-colors cursor-pointer">
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-mono text-[var(--primary)] font-semibold">${isOpen ? '▼' : '▶'}</span>
+                  <span class="text-sm font-bold text-[var(--foreground)]">${escHtml(step.title)}</span>
+                  <span class="text-xs px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">${escHtml(step.phaseName)}</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] pl-5">${escHtml(step.targetLevel)}</p>
+              </div>
+              <div class="flex items-center gap-3 shrink-0 pl-5 sm:pl-0">
+                <div class="w-28 h-2 rounded-full bg-[var(--border)] overflow-hidden">
+                  <div class="h-full rounded-full bg-[var(--success)]" style="width:${pct}%"></div>
+                </div>
+                <span class="text-xs font-mono font-semibold text-[var(--foreground)] w-12 text-right">${doneCount}/${step.problems.length}</span>
+              </div>
+            </button>
+
+            ${isOpen ? `
+              <div class="border-t border-[var(--border)] overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-[var(--background)] border-b border-[var(--card-border)] text-xs text-[var(--muted-foreground)] uppercase tracking-wider">
+                      <th class="py-2.5 px-4 w-12 text-center">Done</th>
+                      <th class="py-2.5 px-3">Topic &amp; Production Problem</th>
+                      <th class="py-2.5 px-3 w-36">Level</th>
+                      <th class="py-2.5 px-3 w-24">Weight</th>
+                      <th class="py-2.5 px-3 w-32 text-center">Hints / Solve</th>
+                      <th class="py-2.5 px-4 w-20 text-center">Revise</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[var(--card-border)]">
+                    ${filtered.map(p => {
+                      const st = getStatus(p);
+                      const checked = st === 'done';
+                      const star = isStarred(p);
+                      const lvl = levelBadge(p.level);
+                      const stm = statusMeta(st);
+                      return `
+                        <tr class="hover:bg-[var(--accent)]/25 transition-colors">
+                          <td class="py-3 px-4 text-center align-top">
+                            <input type="checkbox" data-check-id="${p.id}" ${checked ? 'checked' : ''} class="w-4 h-4 mt-1 accent-[var(--success)] cursor-pointer" />
+                          </td>
+                          <td class="py-3 px-3 align-top">
+                            <button type="button" data-open-id="${p.id}" class="text-left group cursor-pointer w-full">
+                              <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-sm font-semibold text-[var(--foreground)] group-hover:text-[var(--primary)] ${checked ? 'line-through opacity-75' : ''}">
+                                  ${escHtml(p.topic)}
+                                </span>
+                                ${p.score ? `<span class="text-xs font-mono px-1.5 py-0.5 rounded ${stm.badge}">${escHtml(p.score)}</span>` : ''}
+                              </div>
+                              <p class="text-xs text-[var(--muted-foreground)] mt-1 leading-relaxed">
+                                ${escHtml(p.problem)}
+                              </p>
+                            </button>
+                          </td>
+                          <td class="py-3 px-3 align-top">
+                            <span class="inline-block text-xs font-medium px-2 py-0.5 rounded ${lvl.cls}">
+                              ${lvl.txt}
+                            </span>
+                          </td>
+                          <td class="py-3 px-3 align-top">
+                            <span class="text-xs font-medium ${p.weight === 'Critical' ? 'text-[var(--error)]' : 'text-[var(--muted-foreground)]'}">
+                              ${escHtml(p.weight)}
+                            </span>
+                          </td>
+                          <td class="py-3 px-3 text-center align-top">
+                            <button type="button" data-open-id="${p.id}" class="text-xs font-medium px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--primary)] hover:bg-[var(--primary)]/10 cursor-pointer whitespace-nowrap">
+                              2 Hints + Sol →
+                            </button>
+                          </td>
+                          <td class="py-3 px-4 text-center align-top">
+                            <button type="button" data-star-id="${p.id}" title="Toggle Revision Star" class="text-base leading-none cursor-pointer ${star ? 'text-[var(--warning)]' : 'text-[var(--muted-foreground)] opacity-45 hover:opacity-100'}">
+                              ${star ? '★' : '☆'}
+                            </button>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      });
+
+      if (!html) {
+        html = `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center">
+            <p class="text-sm font-semibold text-[var(--foreground)]">No problems match these filters</p>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">Clear your search or adjust level/status filters.</p>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+
+      container.querySelectorAll('[data-toggle-step]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-toggle-step');
+          if (expandedSteps.has(id)) expandedSteps.delete(id);
+          else expandedSteps.add(id);
+          renderSheet();
+        });
+      });
+
+      container.querySelectorAll('[data-check-id]').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const id = cb.getAttribute('data-check-id');
+          saved.status[id] = e.target.checked ? 'done' : 'todo';
+          saveLocal();
+          updateKPIs();
+          renderSheet();
+          renderRoadmap();
+        });
+      });
+
+      container.querySelectorAll('[data-star-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-star-id');
+          const orig = allProblems().find(p => p.id === id);
+          saved.stars[id] = !isStarred(orig);
+          saveLocal();
+          updateKPIs();
+          renderSheet();
+          renderRoadmap();
+        });
+      });
+
+      container.querySelectorAll('[data-open-id]').forEach(btn => {
+        btn.addEventListener('click', () => openDrawer(btn.getAttribute('data-open-id')));
+      });
+    }
+
+    function renderRoadmap() {
+      const tiers = [
+        { id: 'p1', badge: 'Tier 1 • Weeks 1-4', title: 'Linux Core & Systems Internals', subtitle: 'Master filesystems, permissions, processes, systemd, boot, and CLI slicing' },
+        { id: 'p2', badge: 'Tier 2 • Weeks 5-8', title: 'Enterprise Networking, SELinux & Storage', subtitle: 'Troubleshoot TCP/DNS/firewalld, enforce SELinux cleanly, and resize live LVM' },
+        { id: 'p3', badge: 'Tier 3 • Weeks 9-12', title: 'Automation Scripting & AZ-104 Cloud', subtitle: 'Write defensive Bash & Python tooling + master Azure Identity, VNets & Monitor' },
+        { id: 'p4', badge: 'Tier 4 • Weeks 13-16', title: 'DevOps Tooling, Containers & Capstone', subtitle: 'Ship Ansible, GitLab CI/CD, Terraform, K8s foundations, and pass RHCSA mock' }
+      ];
+
+      let html = `<div class="relative pb-6">`;
+      html += `<div class="hidden md:block absolute left-1/2 top-4 bottom-4 w-0.5 -translate-x-1/2 spine-line pointer-events-none"></div>`;
+
+      tiers.forEach(tier => {
+        const tierSteps = STEPS.filter(s => s.phaseId === tier.id);
+        const tierProbs = tierSteps.flatMap(s => s.problems);
+        const doneCount = tierProbs.filter(p => getStatus(p) === 'done').length;
+
+        const leftSteps = tierSteps.filter((_, i) => i % 2 === 0);
+        const rightSteps = tierSteps.filter((_, i) => i % 2 === 1);
+
+        html += `
+          <section class="relative mb-12 last:mb-0">
+            <div class="relative z-10 flex justify-center mb-6">
+              <div class="bg-[var(--card)] border-2 border-[var(--primary)] rounded-xl px-5 py-3 shadow-md max-w-lg w-full md:w-auto text-center">
+                <div class="flex items-center justify-center gap-2 flex-wrap">
+                  <span class="text-xs font-mono uppercase px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">${escHtml(tier.badge)}</span>
+                  <span class="text-xs font-mono text-[var(--muted-foreground)]">${doneCount}/${tierProbs.length} solved</span>
+                </div>
+                <h2 class="text-base font-bold text-[var(--foreground)] mt-1.5">${escHtml(tier.title)}</h2>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${escHtml(tier.subtitle)}</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-0 items-start">
+              ${[
+                { side: 'left', list: leftSteps },
+                { side: 'right', list: rightSteps }
+              ].map(col => {
+                const isLeft = col.side === 'left';
+                const pad = isLeft ? 'md:pr-8' : 'md:pl-8';
+                return `
+                  <div class="space-y-6 ${pad}">
+                    ${col.list.map(step => `
+                      <div class="space-y-2.5">
+                        <div class="flex items-center justify-between px-1">
+                          <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${escHtml(step.title)}</span>
+                          <span class="text-xs font-mono text-[var(--muted-foreground)]">${step.problems.filter(p => getStatus(p) === 'done').length}/${step.problems.length}</span>
+                        </div>
+                        <div class="space-y-2">
+                          ${step.problems.map(p => {
+                            const st = getStatus(p);
+                            const borderCls = st === 'done' ? 'border-[var(--success)]/60' : st === 'progress' ? 'border-[var(--warning)]/70' : 'border-[var(--border)]';
+                            const dotCls = st === 'done' ? 'bg-[var(--success)] text-[var(--primary-foreground)]' : st === 'progress' ? 'bg-[var(--warning)] text-black' : 'border-2 border-[var(--muted-foreground)] text-transparent';
+                            const icon = st === 'done' ? '✓' : st === 'progress' ? '!' : '•';
+                            const lvl = levelBadge(p.level);
+                            return `
+                              <div class="relative flex items-center">
+                                <span class="hidden md:block absolute top-1/2 ${isLeft ? '-right-8' : '-left-8'} w-8 border-t-2 border-dashed border-[var(--border)]"></span>
+                                <span class="hidden md:block absolute top-1/2 ${isLeft ? '-right-[37px]' : '-left-[37px]'} -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[var(--primary)]"></span>
+                                <button type="button" data-roadmap-open="${p.id}" class="hover-lift w-full text-left bg-[var(--card)] border ${borderCls} rounded-lg px-3.5 py-2.5 flex items-start justify-between gap-2 cursor-pointer">
+                                  <div class="flex items-start gap-2.5 min-w-0">
+                                    <span class="mt-0.5 w-5 h-5 rounded-full ${dotCls} shrink-0 flex items-center justify-center text-xs font-bold">${icon}</span>
+                                    <div class="min-w-0">
+                                      <div class="text-sm font-semibold text-[var(--foreground)] leading-snug">${escHtml(p.topic)}</div>
+                                      <div class="flex items-center gap-1.5 flex-wrap mt-1">
+                                        <span class="text-xs px-1.5 py-0 rounded ${lvl.cls}">${p.level}</span>
+                                        ${p.weight === 'Critical' ? `<span class="text-xs px-1.5 py-0 rounded bg-[var(--error)]/15 text-[var(--error)] font-medium">Critical</span>` : ''}
+                                        ${isStarred(p) ? `<span class="text-xs text-[var(--warning)]">★ Revise</span>` : ''}
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <span class="text-xs text-[var(--muted-foreground)] shrink-0 mt-0.5">→</span>
+                                </button>
+                              </div>
+                            `;
+                          }).join('')}
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        `;
+      });
+
+      html += `</div>`;
+      const canvas = document.getElementById('roadmapCanvas');
+      canvas.innerHTML = html;
+      canvas.querySelectorAll('[data-roadmap-open]').forEach(btn => {
+        btn.addEventListener('click', () => openDrawer(btn.getAttribute('data-roadmap-open')));
+      });
+    }
+
+    function renderRubric() {
+      const grid = document.getElementById('rubricGrid');
+      grid.innerHTML = RUBRIC.map(r => `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="text-sm font-bold text-[var(--foreground)]">${escHtml(r.pillar)}</h3>
+            <span class="text-xs font-medium px-2 py-0.5 rounded bg-[var(--primary)]/15 text-[var(--primary)]">${escHtml(r.badge)}</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3">
+              <div class="font-semibold text-[var(--muted-foreground)] uppercase tracking-wider mb-1">Before: Task Executor</div>
+              <p class="text-[var(--muted-foreground)] leading-relaxed">${escHtml(r.junior)}</p>
+            </div>
+            <div class="bg-[var(--background)] border border-[var(--success)]/40 rounded-lg p-3">
+              <div class="font-semibold text-[var(--success)] uppercase tracking-wider mb-1">Target: Job-Ready Mid-Level SRE / DevOps</div>
+              <p class="text-[var(--foreground)] leading-relaxed">${escHtml(r.jobReady)}</p>
+            </div>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--card-border)]">
+            <strong class="text-[var(--foreground)]">Current Status:</strong> ${escHtml(r.check)}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function resetDrawerReveals() {
+      document.getElementById('hint1Body').classList.add('hidden');
+      document.getElementById('hint1Arrow').textContent = 'Reveal';
+      document.getElementById('hint2Body').classList.add('hidden');
+      document.getElementById('hint2Arrow').textContent = 'Reveal';
+      document.getElementById('solBody').classList.add('hidden');
+      document.getElementById('solArrow').textContent = 'Reveal';
+    }
+
+    function toggleReveal(bodyId, arrowId) {
+      const body = document.getElementById(bodyId);
+      const arrow = document.getElementById(arrowId);
+      const isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !isHidden);
+      arrow.textContent = isHidden ? 'Hide' : 'Reveal';
+    }
+
+    function openDrawer(id) {
+      const p = allProblems().find(x => x.id === id);
+      if (!p) return;
+      activeDrawerId = id;
+      resetDrawerReveals();
+
+      const lvl = levelBadge(p.level);
+      document.getElementById('dStep').textContent = p.stepTitle;
+      const dLvl = document.getElementById('dLevel');
+      dLvl.className = `text-xs font-semibold px-2 py-0.5 rounded ${lvl.cls}`;
+      dLvl.textContent = lvl.txt;
+
+      const dWeight = document.getElementById('dWeight');
+      if (p.weight === 'Critical') dWeight.classList.remove('hidden');
+      else dWeight.classList.add('hidden');
+
+      document.getElementById('dTitle').textContent = p.topic;
+      document.getElementById('dProblem').textContent = p.problem;
+      document.getElementById('dDepth').textContent = p.depth;
+
+      document.getElementById('hint1Body').textContent = p.hint1 || '';
+      document.getElementById('hint2Body').textContent = p.hint2 || '';
+      document.getElementById('solExplain').textContent = p.solSummary || '';
+      document.getElementById('solSteps').innerHTML = (p.solSteps || []).map(c => `
+        <li class="flex items-start gap-2 bg-[var(--card)] border border-[var(--card-border)] rounded-md px-3 py-2 text-xs text-[var(--foreground)]">
+          <span class="text-[var(--success)] font-bold mt-0.5">▸</span>
+          <pre class="font-mono whitespace-pre-wrap break-words leading-relaxed m-0">${escHtml(c)}</pre>
+        </li>
+      `).join('');
+
+      const scoreWrap = document.getElementById('dScoreWrap');
+      if (p.score) {
+        scoreWrap.classList.remove('hidden');
+        document.getElementById('dScore').textContent = p.score;
+      } else {
+        scoreWrap.classList.add('hidden');
+      }
+
+      const filesWrap = document.getElementById('dFilesWrap');
+      if (p.files && p.files.length) {
+        filesWrap.classList.remove('hidden');
+        document.getElementById('dFiles').innerHTML = p.files.map(f => `
+          <a href="https://github.com/karthik-D514/devops-learning/blob/main/${encodeURI(f)}" target="_blank" rel="noopener noreferrer" class="block text-xs font-mono px-3 py-2 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--link)] hover:border-[var(--primary)] break-all">
+            ${escHtml(f)} ↗
+          </a>
+        `).join('');
+      } else {
+        filesWrap.classList.add('hidden');
+      }
+
+      const st = getStatus(p);
+      document.querySelectorAll('.d-status-btn').forEach(btn => {
+        if (btn.getAttribute('data-set-status') === st) {
+          btn.className = 'd-status-btn text-xs font-semibold py-1.5 rounded-md border border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--foreground)] cursor-pointer';
+        } else {
+          btn.className = 'd-status-btn text-xs font-medium py-1.5 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer';
+        }
+      });
+
+      const star = isStarred(p);
+      const starBtn = document.getElementById('dStarToggle');
+      starBtn.textContent = star ? '★ Marked for Revision' : '☆ Mark for Revision';
+      starBtn.className = star
+        ? 'text-xs font-semibold px-2.5 py-1 rounded-md border border-[var(--warning)] bg-[var(--warning)]/15 text-[var(--warning)] cursor-pointer'
+        : 'text-xs font-medium px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer';
+
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      document.getElementById('problemDrawer').classList.remove('translate-x-full');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+      document.getElementById('problemDrawer').classList.add('translate-x-full');
+      activeDrawerId = null;
+    }
+
+    function switchView(view) {
+      currentView = view;
+      ['sheet', 'roadmap', 'rubric'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
+      });
+      document.querySelectorAll('.view-tab').forEach(btn => {
+        const active = btn.getAttribute('data-view') === view;
+        btn.className = active
+          ? 'view-tab text-xs font-semibold px-3 py-1.5 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors cursor-pointer'
+          : 'view-tab text-xs font-semibold px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--accent)] transition-colors cursor-pointer';
+      });
+    }
+
+    // Bindings
+    document.getElementById('toggleHint1').addEventListener('click', () => toggleReveal('hint1Body', 'hint1Arrow'));
+    document.getElementById('toggleHint2').addEventListener('click', () => toggleReveal('hint2Body', 'hint2Arrow'));
+    document.getElementById('toggleSol').addEventListener('click', () => toggleReveal('solBody', 'solArrow'));
+
+    document.getElementById('viewTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.view-tab');
+      if (btn) switchView(btn.getAttribute('data-view'));
+    });
+
+    ['filterStep', 'filterLevel', 'filterStatus'].forEach(id => {
+      document.getElementById(id).addEventListener('change', renderSheet);
+    });
+    document.getElementById('sheetSearch').addEventListener('input', renderSheet);
+
+    document.getElementById('filterStarBtn').addEventListener('click', (e) => {
+      starOnly = !starOnly;
+      e.target.className = starOnly
+        ? 'text-xs font-semibold px-2.5 py-1.5 rounded-md border border-[var(--warning)] bg-[var(--warning)]/15 text-[var(--warning)] transition-colors cursor-pointer'
+        : 'text-xs font-medium px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] transition-colors cursor-pointer';
+      renderSheet();
+    });
+
+    document.getElementById('toggleAllStepsBtn').addEventListener('click', (e) => {
+      if (expandedSteps.size === STEPS.length) {
+        expandedSteps.clear();
+        e.target.textContent = 'Expand All';
+      } else {
+        STEPS.forEach(s => expandedSteps.add(s.id));
+        e.target.textContent = 'Collapse All';
+      }
+      renderSheet();
+    });
+
+    document.getElementById('randomBtn').addEventListener('click', () => {
+      const pool = allProblems().filter(p => getStatus(p) !== 'done');
+      const source = pool.length ? pool : allProblems();
+      const pick = source[Math.floor(Math.random() * source.length)];
+      if (pick) openDrawer(pick.id);
+    });
+
+    document.getElementById('resetLocalBtn').addEventListener('click', () => {
+      saved = { status: {}, stars: {} };
+      localStorage.removeItem(STORAGE_KEY);
+      updateKPIs();
+      renderSheet();
+      renderRoadmap();
+      if (activeDrawerId) openDrawer(activeDrawerId);
+    });
+
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+    document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDrawer();
+    });
+
+    document.querySelectorAll('.d-status-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!activeDrawerId) return;
+        saved.status[activeDrawerId] = btn.getAttribute('data-set-status');
+        saveLocal();
+        updateKPIs();
+        renderSheet();
+        renderRoadmap();
+        openDrawer(activeDrawerId);
+      });
+    });
+
+    document.getElementById('dStarToggle').addEventListener('click', () => {
+      if (!activeDrawerId) return;
+      const orig = allProblems().find(p => p.id === activeDrawerId);
+      saved.stars[activeDrawerId] = !isStarred(orig);
+      saveLocal();
+      updateKPIs();
+      renderSheet();
+      renderRoadmap();
+      openDrawer(activeDrawerId);
+    });
+
+
+    const themeBtn = document.getElementById('themeToggleBtn');
+    const savedTheme = localStorage.getItem('devops_hub_theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+      themeBtn.textContent = 'Dark Mode';
+    }
+    themeBtn.addEventListener('click', () => {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      if (isLight) {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('devops_hub_theme', 'dark');
+        themeBtn.textContent = 'Light Mode';
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+        localStorage.setItem('devops_hub_theme', 'light');
+        themeBtn.textContent = 'Dark Mode';
+      }
+    });
+
+    // Init
+    populateStepFilter();
+    switchView('sheet');
+    updateKPIs();
+    renderSheet();
+    renderRoadmap();
+    renderRubric();
+  </script>
+</body>
+</html>

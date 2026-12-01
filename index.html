@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Job-Ready DevOps &amp; SRE Transformation Hub</title>
+  <title>DevOps &amp; SRE Engineering Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -75,14 +75,14 @@
           <div>
             <div class="flex items-center gap-2.5 flex-wrap">
               <h1 class="text-lg sm:text-xl font-bold tracking-tight text-[var(--foreground)]">
-                DevOps &amp; SRE Transformation Hub
+                DevOps &amp; SRE Engineering Hub
               </h1>
               <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/30">
-                roadmap.sh + Striver Practice Bank
+                Systems · Cloud · Automation
               </span>
             </div>
             <p class="text-xs text-[var(--muted-foreground)] mt-1">
-              Click any problem to attempt it yourself first, then reveal <strong>Hint 1 → Hint 2 → Full Solution</strong> step-by-step.
+              Structured skill roadmap and hands-on incident scenarios with progressive hints (<strong>Hint 1 → Hint 2 → Solution</strong>).
             </p>
           </div>
 
@@ -118,25 +118,28 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-[var(--card-border)]">
           <div class="flex items-center gap-1.5 flex-wrap" id="viewTabs">
             <button data-view="sheet" class="view-tab text-xs font-semibold px-3 py-1.5 rounded-md border transition-colors">
-              Striver Problem Bank
+              Practice Scenarios
             </button>
             <button data-view="roadmap" class="view-tab text-xs font-semibold px-3 py-1.5 rounded-md border transition-colors">
-              Visual Roadmap (roadmap.sh)
+              Skill Roadmap
             </button>
             <button data-view="rubric" class="view-tab text-xs font-semibold px-3 py-1.5 rounded-md border transition-colors">
-              Job-Ready Level Matrix
+              Job-Ready Matrix
             </button>
           </div>
 
           <div class="flex items-center gap-2 flex-wrap">
             <button id="randomBtn" class="text-xs font-medium px-2.5 py-1.5 rounded-md border border-[var(--primary)]/50 bg-[var(--primary)]/10 text-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition-colors cursor-pointer">
-              Pick Random Problem
+              Pick Random Scenario
+            </button>
+            <button id="zeroProgressBtn" class="text-xs px-2.5 py-1.5 rounded-md border border-[var(--error)]/40 text-[var(--error)] hover:bg-[var(--error)]/10 transition-colors cursor-pointer">
+              Reset Progress
             </button>
             <button id="themeToggleBtn" class="text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--accent)] transition-colors cursor-pointer">
               Light Mode
             </button>
             <button id="resetLocalBtn" class="text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--accent)] transition-colors cursor-pointer">
-              Reset to Synced State
+              Restore Baseline
             </button>
           </div>
         </div>
@@ -145,7 +148,7 @@
 
     <!-- Main Content Area -->
     <main class="flex-1">
-      <!-- VIEW 1: STRIVER SHEET -->
+      <!-- VIEW 1: PRACTICE SCENARIOS -->
       <section id="view-sheet" class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-4">
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div class="flex items-center gap-2 flex-wrap">
@@ -180,7 +183,7 @@
         <div id="stepsContainer" class="space-y-3"></div>
       </section>
 
-      <!-- VIEW 2: ROADMAP.SH VISUAL TREE -->
+      <!-- VIEW 2: SKILL ROADMAP -->
       <section id="view-roadmap" class="hidden roadmap-grid px-4 sm:px-6 py-8">
         <div class="max-w-5xl mx-auto">
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -231,7 +234,7 @@
       <!-- Problem Statement -->
       <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3.5">
         <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)] mb-1">
-          Problem Statement (Attempt First)
+          Incident / Lab Scenario
         </div>
         <p id="dProblem" class="text-sm text-[var(--foreground)] leading-relaxed"></p>
       </div>
@@ -319,7 +322,7 @@
             id: 'p1-fhs-placement',
             topic: 'FHS: Manual Binary vs Package vs Logs',
             problem: 'An engineer extracted a 3rd-party monitoring agent .tar.gz into /usr/bin and wrote its rotating logs directly into /usr/log, filling the root partition. Fix the placement per FHS.',
-            level: 'L1', weight: 'Medium', status: 'done', starred: false, score: '100% (Sep 29)',
+            level: 'L1', weight: 'Medium', status: 'done', starred: false, score: '100%',
             depth: 'Separate package-managed binaries (/usr), manual self-contained bundles (/opt), local compiled source (/usr/local), and growing runtime logs (/var/log).',
             hint1: 'Think about which FHS directory is reserved for self-contained third-party software outside dnf/apt, and which holds variable runtime data.',
             hint2: 'Move the extracted bundle to /opt/<agent> and redirect log output to /var/log/<agent>/; check dedicated mount points with df -h.',
@@ -331,7 +334,7 @@
             id: 'p1-tmp-vartmp',
             topic: 'FHS: /tmp Full vs Root Free + /var/tmp Persistence',
             problem: 'App writes to /tmp fail with "No space left on device", yet df -h / shows 50GB free. Also, a 4GB installer cache placed in /tmp vanished after a reboot. Explain and solve both.',
-            level: 'L1', weight: 'Medium', status: 'done', starred: false, score: '100% (Sep 29)',
+            level: 'L1', weight: 'Medium', status: 'done', starred: false, score: '100%',
             depth: 'Understand dedicated tmpfs mounts vs root partition and systemd-tmpfiles retention policies (/tmp vs /var/tmp).',
             hint1: 'Check if /tmp shares the / partition or sits on its own mount/tmpfs in RAM.',
             hint2: 'Run df -h /tmp and findmnt /tmp; recall which temp directory is designed to survive reboots (30-day retention).',
@@ -343,7 +346,7 @@
             id: 'p1-inode-exhaustion',
             topic: 'Inodes: Disk Space Free, Yet "No Space Left"',
             problem: 'An application crashes with "No space left on device", yet df -h reports 45GB free on /var. Identify what is actually exhausted and resolve it.',
-            level: 'L2', weight: 'Critical', status: 'done', starred: true, score: '86% (Jul 24)',
+            level: 'L2', weight: 'Critical', status: 'done', starred: true, score: '86%',
             depth: 'Recognize inode table exhaustion caused by millions of tiny files (sessions, mail spools, cache) and locate offending directories safely.',
             hint1: 'Filesystems have two finite pools: data blocks AND file metadata slots.',
             hint2: 'Check inode usage with df -i, then count files per directory to locate millions of tiny 0-byte or 1KB files.',
@@ -367,7 +370,7 @@
             id: 'p1-dir-x-bit',
             topic: 'Permissions: Read-Only Dir vs Missing Execute Bit',
             problem: 'A user owns app.conf (644) inside /opt/cfg, yet fails to save edits. Another folder has permissions r-- (400): ls lists filenames, but ls -l shows "???" and cat fails. Explain both.',
-            level: 'L1', weight: 'High', status: 'done', starred: false, score: '100% (Sep 29)',
+            level: 'L1', weight: 'High', status: 'done', starred: false, score: '100%',
             depth: 'Master directory r (list names), w (create/rename/delete entries), and x (traverse & read inode metadata) semantics plus umask math.',
             hint1: 'Saving edits in vim/nano often creates a temp file and renames it in the parent directory; reading file inodes inside a folder requires traversal permission.',
             hint2: 'Check parent directory w+x permissions for saving; add x bit (chmod +x) on directory so inode stat calls succeed.',
@@ -379,7 +382,7 @@
             id: 'p1-special-bits',
             topic: 'SUID, SGID, Sticky Bit & Uppercase S/T Trap',
             problem: 'Users delete other users\' files in /shared, new files in /data/devs get the wrong group, and a custom binary shows -rwSr-xr-x. Diagnose and fix all three.',
-            level: 'L2', weight: 'High', status: 'done', starred: false, score: '100% (Oct 24)',
+            level: 'L2', weight: 'High', status: 'done', starred: false, score: '100%',
             depth: 'Apply Sticky (1000), SGID (2000), SUID (4000), explain /usr/bin/passwd vs /etc/passwd, and spot missing x bits via uppercase S/T.',
             hint1: 'Special bits live in the 4th leading octal digit (4=SUID, 2=SGID, 1=Sticky). Uppercase S means the underlying execute bit is missing.',
             hint2: 'Use chmod 1777 on /shared, chmod 2775 on /data/devs, and chmod u+x on the binary showing uppercase S.',
@@ -391,7 +394,7 @@
             id: 'p1-users-groups',
             topic: 'Users: Lost Groups After usermod & Missing /etc/skel',
             problem: 'After running "usermod -G devops alex", alex lost sudo (wheel) and docker access. Meanwhile, a new user logs in and sees "-bash-4.2$" prompt. Fix both.',
-            level: 'L2', weight: 'High', status: 'done', starred: false, score: '90% (Jul 25)',
+            level: 'L2', weight: 'High', status: 'done', starred: false, score: '90%',
             depth: 'Use usermod -aG safely, understand /etc/skel dotfile provisioning (.bash_profile, .bashrc), and audit UID 0 accounts in /etc/passwd.',
             hint1: 'Without -a (append), usermod -G overwrites all secondary groups. A raw -bash$ prompt means the user home directory lacks bash startup dotfiles.',
             hint2: 'Re-add groups with usermod -aG wheel,docker,devops alex; copy /etc/skel/.bash* into the user home and fix ownership.',
@@ -403,7 +406,7 @@
             id: 'p1-su-sudoers',
             topic: 'Privilege Escalation: su Pollution & /etc/sudoers.d/',
             problem: 'Root ran "su" (no dash) + pip install, breaking azureuser\'s $HOME with Permission Denied. Also /etc/sudoers.d/deploy.conf is completely ignored by sudo. Fix both.',
-            level: 'L2', weight: 'High', status: 'done', starred: false, score: '100% (Oct 25)',
+            level: 'L2', weight: 'High', status: 'done', starred: false, score: '100%',
             depth: 'Know su vs su - vs sudo -i, visudo file locking & syntax check, and the 4 strict rules of /etc/sudoers.d/ (no dots, 0440 perms, visudo -f, order).',
             hint1: 'su without a hyphen keeps the previous user\'s $HOME; drop-in files under /etc/sudoers.d/ are silently skipped if their filename contains a specific character.',
             hint2: 'Fix polluted dotfiles with chown -R; remove the .conf extension, set 0440 permissions, and edit exclusively via visudo -f.',
@@ -415,7 +418,7 @@
             id: 'p1-load-dstate',
             topic: 'Processes: High Load (42) with 4% CPU (D-State Trap)',
             problem: 'Monitoring alerts Load Average = 42, yet top shows CPU idle at 96%. Running pkill -9 on the hung processes fails to kill them. Find root cause and recover.',
-            level: 'L3', weight: 'Critical', status: 'done', starred: true, score: '100% (Oct 17)',
+            level: 'L3', weight: 'Critical', status: 'done', starred: true, score: '100%',
             depth: 'Understand Linux Load = R + D, why SIGKILL cannot interrupt Uninterruptible Sleep (D), and trace hung I/O via wchan, stack, and dmesg.',
             hint1: 'Linux Load Average counts runnable processes PLUS processes waiting on uninterruptible hardware/storage I/O.',
             hint2: 'Filter D-state PIDs with ps, inspect /proc/<PID>/wchan and dmesg -T for NFS or disk I/O errors; force-lazy unmount hung NFS if applicable.',
@@ -427,7 +430,7 @@
             id: 'p1-zombie-oom',
             topic: 'Processes: Zombie Flood, OOM Killer & Nice Priority',
             problem: '500 <defunct> zombies ignore kill -9, a Java app vanished overnight with no exit log, and a backup script needs lowest CPU priority without dying on SSH exit.',
-            level: 'L2', weight: 'Critical', status: 'done', starred: false, score: '100% (Oct 17)',
+            level: 'L2', weight: 'Critical', status: 'done', starred: false, score: '100%',
             depth: 'Reap zombies safely via parent/SIGCHLD, detect OOM kills in dmesg, control priority via nice/renice (-20..+19), and detach jobs with disown/nohup.',
             hint1: 'Zombies are already dead child entries waiting on their parent. Silent app deaths under RAM exhaustion are recorded in the Kernel Ring Buffer.',
             hint2: 'Check PPID for zombies and dmesg for "Killed process"; use nice -n 19 + nohup/disown for background jobs.',
@@ -439,7 +442,7 @@
             id: 'p1-systemd-crash',
             topic: 'systemd: 203/EXEC, start-limit-hit & Safe Overrides',
             problem: 'A service crashes with status=203/EXEC, locks into start-limit-hit, and needs a custom Environment= override without editing /usr/lib/systemd/system/.',
-            level: 'L2', weight: 'Critical', status: 'done', starred: false, score: '92% (Oct 24)',
+            level: 'L2', weight: 'Critical', status: 'done', starred: false, score: '92%',
             depth: 'Write [Unit]/[Service]/[Install] units, fix 203/EXEC & reset-failed locks, use systemctl edit drop-ins, and explain mask -> /dev/null.',
             hint1: '203/EXEC means ExecStart binary is missing or not executable. Vendor files in /usr/lib/systemd/system/ get overwritten on dnf updates.',
             hint2: 'Fix ExecStart path/+x, run daemon-reload + reset-failed + start, and use "systemctl edit <svc>" to create an override.conf in /etc/systemd/system/.',
@@ -451,7 +454,7 @@
             id: 'p1-find-drills',
             topic: 'find: Bitmask SUID, Time Signs & Orphan Cleanup',
             problem: 'Find files >500MB in /var, compress logs older than 30 days, audit SUID binaries (fixing why -perm 4000 returned empty), and find files with no valid owner.',
-            level: 'L1', weight: 'High', status: 'done', starred: false, score: '100% (Oct 25)',
+            level: 'L1', weight: 'High', status: 'done', starred: false, score: '100%',
             depth: 'Master -perm -4000 bitmask prefix, -mtime +30 vs -mmin -60, -nouser/-nogroup, quoting globs, and -exec {} \\;.',
             hint1: '-perm 4000 searches for exact 4000 (---S------); you need a prefix to match "at least SUID". +30 means older than 30 days; -60 means within 60 mins.',
             hint2: 'Use -perm -4000 (with minus), -mtime +30, -size +500M, and -nouser with quoted "*.log".',
@@ -472,7 +475,7 @@
             id: 'p2-boot-stages',
             topic: 'Boot Architecture & 5-Stage Verification',
             problem: 'Verify whether your VM booted UEFI or BIOS, inspect exact GRUB kernel args, verify LVM drivers inside initramfs, and identify which service slows boot.',
-            level: 'L2', weight: 'Critical', status: 'done', starred: false, score: 'Completed (Oct 31)',
+            level: 'L2', weight: 'Critical', status: 'done', starred: false, score: 'Completed',
             depth: 'Connect hardware POST/UEFI -> GRUB2 -> vmlinuz -> initramfs (switch_root) -> systemd PID 1 and run live diagnostics for each stage.',
             hint1: 'UEFI exposes /sys/firmware/efi; booted kernel parameters live in /proc/cmdline; systemd includes a boot profiler.',
             hint2: 'Use lsinitrd to inspect initramfs contents and systemd-analyze blame / critical-chain for boot delays.',
@@ -484,11 +487,11 @@
             id: 'p2-os-quiz',
             topic: 'OS Internals: Virtual Memory, Paging & Syscall Trace',
             problem: 'Pass the validation check on kernel vs user space, virtual memory pages, swap thrashing, shell vs terminal, and the 16-step command execution trace.',
-            level: 'L2', weight: 'High', status: 'progress', starred: true, score: 'Self-studied — Quiz Pending',
-            depth: 'Connect August OS notes directly to Linux OOM Killer, context switching, and fork()+execve() mechanics.',
+            level: 'L2', weight: 'High', status: 'progress', starred: true, score: 'Quiz Pending',
+            depth: 'Connect OS memory paging and syscall context switches directly to Linux OOM Killer, virtual memory, and fork()+execve() mechanics.',
             hint1: 'Review your Notes/OS/DayXNotes.txt and DayYNotes.txt covering VRAM/paging and the awk execution trace.',
             hint2: 'Focus on why user-space programs cannot directly touch hardware without triggering a system call trap into kernel space.',
-            solSummary: 'Say "quiz me on OS fundamentals" in chat to complete the 8-question oral verification and mark your August self-study mastered.',
+            solSummary: 'Complete an 8-question oral or written verification covering memory paging, system calls, and command execution flow.',
             solSteps: ['Review Notes/OS/DayXNotes.txt (pages, swap, CPU scheduling)', 'Review Notes/OS/DayYNotes.txt (kernel vs shell, 16-step trace)', 'Pass 8-question quiz >=85%'],
             files: ['Notes/OS/DayXNotes.txt', 'Notes/OS/DayYNotes.txt', 'Resources/questions/LinuxOSBasic.txt']
           },
@@ -935,11 +938,11 @@
             topic: 'Final Transformation: 3-Hr RHCSA Mock + 40-Q Baseline Re-take',
             problem: 'Execute a complete 3-hour timed RHCSA lab simulation (rd.break, LVM resize, SELinux non-standard port, firewalld, systemd timer, fstab) + re-take the 40-question baseline (>=75%).',
             level: 'L3', weight: 'Critical', status: 'todo', starred: true,
-            depth: 'Validate end-to-end readiness under exam time pressure without notes, measuring final growth from 44% July baseline to >=75%+.',
+            depth: 'Validate end-to-end readiness under exam time pressure without notes, targeting >=75% on the full 40-question assessment.',
             hint1: 'Treat this exactly like the live exam: broken VM + task list + 3-hour timer, verifying reboot persistence for every task.',
             hint2: 'Reboot your lab VM at the end of the mock and confirm every service, LVM mount, SELinux label, and firewall rule survives reboot.',
-            solSummary: 'Everything in RHCSA must persist across a full reboot. Passing >=75% confirms complete transformation to Mid-Level Linux Platform / DevOps / SRE.',
-            solSteps: ['Execute all timed lab tasks without docs', 'Reboot VM and run verification checklist (lsblk, sestatus, firewall-cmd --list-all, systemctl is-active)', 'Re-take 40-question assessment from Jul 16 (44% -> >=75%)'],
+            solSummary: 'Everything in RHCSA must persist across a full reboot. Passing >=75% confirms complete readiness for Mid-Level Linux Platform / DevOps / SRE roles.',
+            solSteps: ['Execute all timed lab tasks without docs', 'Reboot VM and run verification checklist (lsblk, sestatus, firewall-cmd --list-all, systemctl is-active)', 'Re-take full 40-question assessment (>=75% target)'],
             files: []
           }
         ]
@@ -1495,6 +1498,18 @@
       const source = pool.length ? pool : allProblems();
       const pick = source[Math.floor(Math.random() * source.length)];
       if (pick) openDrawer(pick.id);
+    });
+
+    document.getElementById('zeroProgressBtn').addEventListener('click', () => {
+      allProblems().forEach(p => {
+        saved.status[p.id] = 'todo';
+        saved.stars[p.id] = false;
+      });
+      saveLocal();
+      updateKPIs();
+      renderSheet();
+      renderRoadmap();
+      if (activeDrawerId) openDrawer(activeDrawerId);
     });
 
     document.getElementById('resetLocalBtn').addEventListener('click', () => {

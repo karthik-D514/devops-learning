@@ -1,15 +1,15 @@
-# DevOps & SRE Learning Journey
+# DevOps & SRE Engineering Hub
 
-Structured preparation repository transitioning from Junior Ops to Mid-Level DevOps / Site Reliability Engineer.
+Structured preparation repository covering Linux internals, enterprise networking, SELinux, LVM storage, scripting, Azure Cloud (AZ-104), Ansible, CI/CD, and Terraform.
 
-## Interactive Preparation Hub
-- **Live Hub (GitHub Pages):** `https://karthik-d514.github.io/devops-learning/` *(enable GitHub Pages from `main` branch `/ (root)` in repository Settings)*
+## Interactive Hub
+- **Live Site (GitHub Pages):** `https://karthik-d514.github.io/devops-learning/` *(enable GitHub Pages from `main` branch `/ (root)` in repository Settings)*
 - **Local Preview:** Open [`index.html`](./index.html) in any browser.
 
 Includes:
-- **Striver-Style Practice Bank:** 47 production incident & hands-on problems across 8 steps with 2-level progressive hints and full solutions.
-- **Visual Skill Tree (`roadmap.sh` style):** 4 transformation tiers synced live to practice progress.
-- **Job-Ready Level Matrix:** Capability rubric across Linux internals, Networking/SELinux, Storage/LVM, Scripting/AZ-104, IaC/CI-CD, and Containers/SRE.
+- **Practice Scenarios:** 47 hands-on production incident scenarios across 8 steps with 2-level progressive hints and full solutions.
+- **Skill Roadmap:** 4 transformation tiers synced live to practice progress.
+- **Job-Ready Matrix:** Capability rubric across Linux internals, Networking/SELinux, Storage/LVM, Scripting/AZ-104, IaC/CI-CD, and Containers/SRE.
 
 ## Repository Layout
 - [`Notes/Linux/`](./Notes/Linux) — Core Linux architecture, permissions, processes, systemd, boot process, and diagnostic guides.
